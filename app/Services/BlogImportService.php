@@ -51,29 +51,73 @@ class BlogImportService
     }
 
     /**
-     * Import missing prepared articles idempotently without overwriting existing slugs.
-     *
-     * @return array{created: array<int, string>, skipped: array<int, string>}
+     * Count already-imported prepared articles missing featured image or embedded infographic.
      */
-    public function import(bool $publish = false): array
+    public function pendingImageSyncCount(): int
+    {
+        if (!Schema::hasTable('blogs')) {
+            return 0;
+        }
+
+        $articles = $this->loadArticles();
+        $slugs = array_values(array_filter(array_column($articles, 'slug')));
+        if (empty($slugs)) {
+            return 0;
+        }
+
+        $count = 0;
+        $existingBlogs = Blog::whereIn('slug', $slugs)->get(['slug', 'image', 'content']);
+        foreach ($existingBlogs as $blog) {
+            if (empty($blog->image) || strpos((string) $blog->content, '-infographic.webp') === false) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Import missing prepared articles idempotently, optionally syncing media onto existing slugs.
+     *
+     * @return array{created: array<int, string>, updated: array<int, string>, skipped: array<int, string>}
+     */
+    public function import(bool $publish = false, bool $updateExisting = false): array
     {
         $articles = $this->loadArticles();
         $slugs = array_values(array_filter(array_column($articles, 'slug')));
-        $existingSlugs = empty($slugs)
-            ? []
-            : array_flip(Blog::whereIn('slug', $slugs)->pluck('slug')->all());
+        $existingBlogs = empty($slugs)
+            ? collect()
+            : Blog::whereIn('slug', $slugs)->get()->keyBy('slug');
 
         $columns = array_flip(Schema::getColumnListing('blogs'));
         $created = [];
+        $updated = [];
         $skipped = [];
 
-        DB::transaction(function () use ($articles, $existingSlugs, $columns, $publish, &$created, &$skipped) {
+        DB::transaction(function () use ($articles, $existingBlogs, $columns, $publish, $updateExisting, &$created, &$updated, &$skipped) {
             foreach ($articles as $item) {
                 $slug = trim((string) ($item['slug'] ?? ''));
-                if ($slug === '' || isset($existingSlugs[$slug])) {
-                    if ($slug !== '') {
+                if ($slug === '') {
+                    continue;
+                }
+
+                $existing = $existingBlogs->get($slug);
+                if ($existing) {
+                    if (!$updateExisting) {
                         $skipped[] = $slug;
+                        continue;
                     }
+
+                    $needsUpdate = empty($existing->image) || strpos((string) $existing->content, '-infographic.webp') === false;
+                    if (!$needsUpdate) {
+                        $skipped[] = $slug;
+                        continue;
+                    }
+
+                    $existing->image = (string) ($item['image'] ?? $existing->image ?? '');
+                    $existing->content = (string) ($item['content'] ?? $existing->content);
+                    $existing->save();
+                    $updated[] = $slug;
                     continue;
                 }
 
@@ -82,7 +126,7 @@ class BlogImportService
                     'slug'              => $slug,
                     'cate_id'           => '',
                     'content'           => $item['content'] ?? '',
-                    'image'             => '',
+                    'image'             => (string) ($item['image'] ?? ''),
                     'featured'          => 0,
                     'is_published'      => $publish ? 1 : 0,
                     'lang'              => $item['lang'] ?? 'en',
@@ -113,6 +157,7 @@ class BlogImportService
 
         return [
             'created' => $created,
+            'updated' => $updated,
             'skipped' => $skipped,
         ];
     }

@@ -43,6 +43,7 @@
 }
 .blog-featured-img {
     width: 100%;
+    height: auto;
     max-height: 420px;
     object-fit: cover;
     border-radius: 12px;
@@ -295,7 +296,11 @@
                     </div>
 
                     @if(!empty($blog->image))
-                    <img src="{{ $blog->getImageUrl() }}" alt="{{ $blog->heading }}" class="blog-featured-img">
+                    @php
+                        $featImgPath = public_path('uploads/blogs/' . $blog->image);
+                        $featImgDim = is_file($featImgPath) ? @getimagesize($featImgPath) : false;
+                    @endphp
+                    <img src="{{ $blog->getImageUrl() }}" alt="{{ $blog->getImageAlt() }}"@if(!empty($featImgDim[0]) && !empty($featImgDim[1])) width="{{ $featImgDim[0] }}" height="{{ $featImgDim[1] }}"@endif decoding="async" class="blog-featured-img">
                     @endif
 
                     <!-- Content -->

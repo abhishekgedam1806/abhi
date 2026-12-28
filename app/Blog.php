@@ -10,6 +10,15 @@ class Blog extends Model
 {
     protected $table = 'blogs';
 
+    private const FEATURED_IMAGE_ALTS = [
+        '01-get-job-fast-featured.webp' => 'Indian job seeker with a resume and laptop, seven-step career guide',
+        '02-jobs-for-freshers-featured.webp' => 'Two Indian graduates searching for their first job on a laptop',
+        '03-fake-job-offers-featured.webp' => 'Indian job seeker inspecting a suspicious job offer on a phone',
+        '04-driver-jobs-nagpur-featured.webp' => 'Professional driver beside a white vehicle, Nagpur career guide',
+        '05-digital-marketing-talent-featured.webp' => 'Small business owner interviewing a digital marketing candidate',
+        '06-apprenticeships-featured.webp' => 'Indian apprentice learning technical skills from a workshop mentor',
+    ];
+
     protected $fillable = [
         'heading',
         'slug',
@@ -54,7 +63,20 @@ class Blog extends Model
     {
         $logo = (string)$this->image;
         $logo = (!empty($logo)) ? $logo : 'no-no-image.gif';
-        return \ImgUploader::print_image("uploads/blogs/$logo", $width, $height, '/admin_assets/no-image.png', $this->heading);
+        return \ImgUploader::print_image("uploads/blogs/$logo", $width, $height, '/admin_assets/no-image.png', $this->getImageAlt());
+    }
+
+    /**
+     * Descriptive alt text for the featured image, falling back to heading
+     */
+    public function getImageAlt(): string
+    {
+        $img = trim((string) $this->image);
+        if ($img !== '' && isset(self::FEATURED_IMAGE_ALTS[$img])) {
+            return self::FEATURED_IMAGE_ALTS[$img];
+        }
+
+        return (string) $this->heading;
     }
 
     /**

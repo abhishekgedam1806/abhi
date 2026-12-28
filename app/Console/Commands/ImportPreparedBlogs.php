@@ -12,7 +12,9 @@ class ImportPreparedBlogs extends Command
      *
      * @var string
      */
-    protected $signature = 'blogs:import {--publish : Publish imported articles immediately instead of saving as drafts}';
+    protected $signature = 'blogs:import
+                            {--publish : Publish imported articles immediately instead of saving as drafts}
+                            {--update-existing : Attach featured images and infographic content to already-imported articles}';
 
     /**
      * The console command description.
@@ -29,19 +31,24 @@ class ImportPreparedBlogs extends Command
     public function handle(BlogImportService $importer)
     {
         $publish = (bool) $this->option('publish');
-        $result = $importer->import($publish);
+        $updateExisting = (bool) $this->option('update-existing');
+        $result = $importer->import($publish, $updateExisting);
 
         $statusLabel = $publish ? 'published' : 'draft';
         foreach ($result['created'] as $slug) {
             $this->info("Created ({$statusLabel}): {$slug}");
+        }
+        foreach ($result['updated'] as $slug) {
+            $this->info("Updated images/content: {$slug}");
         }
         foreach ($result['skipped'] as $slug) {
             $this->line("Skipped (already exists): {$slug}");
         }
 
         $this->info(sprintf(
-            'Done. Created: %d, Skipped: %d',
+            'Done. Created: %d, Updated: %d, Skipped: %d',
             count($result['created']),
+            count($result['updated']),
             count($result['skipped'])
         ));
 

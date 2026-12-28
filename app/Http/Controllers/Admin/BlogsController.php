@@ -57,9 +57,11 @@ class BlogsController extends Base
         $blogs = $query->paginate(15);
         $categories = Blog_category::get();
         $languages = DataArrayHelper::languagesNativeCodeArray();
-        $pendingPreparedCount = (new BlogImportService())->pendingCount();
+        $importer = new BlogImportService();
+        $pendingPreparedCount = $importer->pendingCount();
+        $pendingImageSyncCount = $importer->pendingImageSyncCount();
 
-        return view('admin/blogs/blogs', compact('blogs', 'categories', 'languages', 'pendingPreparedCount'));
+        return view('admin/blogs/blogs', compact('blogs', 'categories', 'languages', 'pendingPreparedCount', 'pendingImageSyncCount'));
     }
 
     /**
@@ -321,16 +323,18 @@ class BlogsController extends Base
     public function importPrepared(Request $request, BlogImportService $importer)
     {
         $publish = $request->boolean('publish');
-        $result = $importer->import($publish);
+        $updateExisting = $request->boolean('update_existing');
+        $result = $importer->import($publish, $updateExisting);
 
         $createdCount = count($result['created']);
+        $updatedCount = count($result['updated']);
         $skippedCount = count($result['skipped']);
         $statusText = $publish ? 'published' : 'saved as drafts';
 
         $request->session()->flash('message.added', 'success');
         $request->session()->flash(
             'message.content',
-            "Imported {$createdCount} blog article(s) ({$statusText}); skipped {$skippedCount} existing slug(s)."
+            "Imported {$createdCount} blog article(s) ({$statusText}), attached images on {$updatedCount} existing article(s), skipped {$skippedCount}."
         );
 
         return redirect('/admin/blog');
