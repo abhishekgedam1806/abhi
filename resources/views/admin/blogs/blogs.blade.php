@@ -231,6 +231,35 @@
                 </div>
             </div>
 
+            @if(!empty($pendingPreparedCount) && $pendingPreparedCount > 0)
+            <div class="card-box" style="padding: 14px 20px; border-color: #BFDBFE; background: #EFF6FF; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <div style="font-weight: 800; font-size: 14px; color: #1E3A8A;">
+                        <i class="fa fa-file-text-o"></i> {{ $pendingPreparedCount }} Prepared Blog Article(s) Ready to Import
+                    </div>
+                    <div style="font-size: 12.5px; color: #475569; margin-top: 2px;">
+                        Import the SEO-ready articles into the database, then assign categories/images or toggle Published anytime.
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <form action="{{ route('admin.blog.import.prepared') }}" method="POST" style="margin: 0;">
+                        @csrf
+                        <input type="hidden" name="publish" value="0">
+                        <button type="submit" class="btn btn-primary" style="background: #2563EB; border-color: #2563EB; border-radius: 8px; font-weight: 700; font-size: 13px;">
+                            <i class="fa fa-download"></i> Import as Drafts
+                        </button>
+                    </form>
+                    <form action="{{ route('admin.blog.import.prepared') }}" method="POST" style="margin: 0;">
+                        @csrf
+                        <input type="hidden" name="publish" value="1">
+                        <button type="submit" class="btn btn-success" style="background: #03855c; border-color: #03855c; border-radius: 8px; font-weight: 700; font-size: 13px;">
+                            <i class="fa fa-check"></i> Import &amp; Publish All
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endif
+
             <!-- Filters & Search Bar -->
             <div class="card-box" style="padding: 16px 20px;">
                 <form action="{{ route('blog') }}" method="GET">

@@ -56,6 +56,7 @@ Route::group(['namespace' => 'Admin'], function () {
     Route::get('/blog_category/get_blog_category_by_id/{blog_category}', 'Blog_categoriesController@get_blog_category_by_id');
 
     Route::get('/blog', 'BlogsController@index')->name('blog');
+    Route::post('/blog/import-prepared', 'BlogsController@importPrepared')->name('admin.blog.import.prepared');
     Route::get('/blog/add-new-blog', 'BlogsController@show_form')->name('add-new-blog');
     Route::post('/blog/create', 'BlogsController@create');
     Route::post('/blog/update', 'BlogsController@update');

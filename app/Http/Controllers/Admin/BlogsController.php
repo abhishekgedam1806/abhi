@@ -11,6 +11,7 @@ use App\FunctionalArea;
 use App\Helpers\DataArrayHelper;
 use App\Services\AI\AIService;
 use App\Services\AI\AIPrompts;
+use App\Services\BlogImportService;
 use Image;
 use File;
 
@@ -56,8 +57,9 @@ class BlogsController extends Base
         $blogs = $query->paginate(15);
         $categories = Blog_category::get();
         $languages = DataArrayHelper::languagesNativeCodeArray();
+        $pendingPreparedCount = (new BlogImportService())->pendingCount();
 
-        return view('admin/blogs/blogs', compact('blogs', 'categories', 'languages'));
+        return view('admin/blogs/blogs', compact('blogs', 'categories', 'languages', 'pendingPreparedCount'));
     }
 
     /**
@@ -311,6 +313,27 @@ class BlogsController extends Base
             'status_label' => $blog->is_published ? 'Published' : 'Draft',
             'message' => 'Blog status updated successfully'
         ]);
+    }
+
+    /**
+     * Import prepared blog articles from backend dataset
+     */
+    public function importPrepared(Request $request, BlogImportService $importer)
+    {
+        $publish = $request->boolean('publish');
+        $result = $importer->import($publish);
+
+        $createdCount = count($result['created']);
+        $skippedCount = count($result['skipped']);
+        $statusText = $publish ? 'published' : 'saved as drafts';
+
+        $request->session()->flash('message.added', 'success');
+        $request->session()->flash(
+            'message.content',
+            "Imported {$createdCount} blog article(s) ({$statusText}); skipped {$skippedCount} existing slug(s)."
+        );
+
+        return redirect('/admin/blog');
     }
 
     /**
