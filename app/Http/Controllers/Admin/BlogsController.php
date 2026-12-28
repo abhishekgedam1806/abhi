@@ -12,6 +12,9 @@ use App\Helpers\DataArrayHelper;
 use App\Services\AI\AIService;
 use App\Services\AI\AIPrompts;
 use App\Services\BlogImportService;
+use App\Services\MarkdownBlogParser;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Image;
 use File;
 
@@ -95,25 +98,7 @@ class BlogsController extends Base
         $imagename = '';
         $image = $request->file('image');
         if ($image) {
-            $nameonly = preg_replace('/\..+$/', '', $image->getClientOriginalName());
-            $nameonly = preg_replace('/[^a-zA-Z0-9_-]/', '', $nameonly);
-            $imagename = $nameonly . '_' . time() . '.' . $image->getClientOriginalExtension();
-
-            $destinationPathThumb = public_path('/uploads/blogs/thumbnail');
-            if (!File::exists($destinationPathThumb)) {
-                File::makeDirectory($destinationPathThumb, 0775, true);
-            }
-            $img = Image::make($image->getRealPath());
-            $img->resize(450, 300, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($destinationPathThumb . '/' . $imagename);
-
-            $destinationPath = public_path('/uploads/blogs/');
-            if (!File::exists($destinationPath)) {
-                File::makeDirectory($destinationPath, 0775, true);
-            }
-            $image->move($destinationPath, $imagename);
+            $imagename = $this->storeBlogImage($image);
         }
 
         $page_slug = !empty($request->slug) ? $request->slug : str_slug($request->title);
@@ -136,6 +121,8 @@ class BlogsController extends Base
         $blog->cate_id = $category_Ids;
         $blog->content = $request->content;
         $blog->image = $imagename;
+        $blog->lang = $request->input('lang', 'en');
+        $blog->focus_keyword = $request->input('focus_keyword');
         $blog->featured = $request->input('featured', 0);
         $blog->is_published = $isPublished;
         $blog->author_name = $request->input('author_name', 'Abhishek Sharma');
@@ -213,26 +200,7 @@ class BlogsController extends Base
 
         $image = $request->file('imageupdate');
         if ($image) {
-            $nameonly = preg_replace('/\..+$/', '', $image->getClientOriginalName());
-            $nameonly = preg_replace('/[^a-zA-Z0-9_-]/', '', $nameonly);
-            $imagename = $nameonly . '_' . time() . '.' . $image->getClientOriginalExtension();
-
-            $destinationPathThumb = public_path('/uploads/blogs/thumbnail');
-            if (!File::exists($destinationPathThumb)) {
-                File::makeDirectory($destinationPathThumb, 0775, true);
-            }
-            $img = Image::make($image->getRealPath());
-            $img->resize(450, 300, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })->save($destinationPathThumb . '/' . $imagename);
-
-            $destinationPath = public_path('/uploads/blogs/');
-            if (!File::exists($destinationPath)) {
-                File::makeDirectory($destinationPath, 0775, true);
-            }
-            $image->move($destinationPath, $imagename);
-            $blog->image = $imagename;
+            $blog->image = $this->storeBlogImage($image);
         }
 
         // Determine Publishing Status
@@ -338,6 +306,387 @@ class BlogsController extends Base
         );
 
         return redirect('/admin/blog');
+    }
+
+    /**
+     * Show Smart Blog Importer page (upload .md/.txt/.html files or paste content)
+     */
+    public function showSmartImport()
+    {
+        $languages = DataArrayHelper::languagesNativeCodeArray();
+        $categories = Blog_category::get();
+        $defaultLang = config('default_lang', 'en');
+
+        return view('admin/blogs/smart_import', compact('languages', 'categories', 'defaultLang'));
+    }
+
+    /**
+     * AJAX preview parsed metadata and converted HTML before saving
+     */
+    public function previewSmartImport(Request $request, MarkdownBlogParser $parser)
+    {
+        $items = $this->collectImportItems($request, $parser);
+        if (empty($items)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Upload at least one .md / .txt / .html file or paste article content to preview.',
+            ], 422);
+        }
+
+        $slugs = array_column($items, 'slug');
+        $existingSlugs = array_flip(Blog::whereIn('slug', $slugs)->pluck('slug')->all());
+
+        $preview = array_map(function ($item) use ($existingSlugs) {
+            return [
+                'source' => $item['source'],
+                'heading' => $item['parsed']['heading'],
+                'slug' => $item['slug'],
+                'slug_exists' => isset($existingSlugs[$item['slug']]),
+                'focus_keyword' => $item['parsed']['focus_keyword'],
+                'meta_title' => $item['parsed']['meta_title'],
+                'meta_descriptions' => $item['parsed']['meta_descriptions'],
+                'meta_keywords' => $item['parsed']['meta_keywords'],
+                'word_count' => $item['parsed']['word_count'],
+                'format' => $item['parsed']['format'],
+                'content_preview' => Str::limit(strip_tags($item['parsed']['content']), 260, '...'),
+            ];
+        }, $items);
+
+        return response()->json([
+            'success' => true,
+            'items' => $preview,
+        ]);
+    }
+
+    /**
+     * Parse and import uploaded .md/.txt/.html files or pasted content into blogs table
+     */
+    public function storeSmartImport(Request $request, MarkdownBlogParser $parser)
+    {
+        $this->validate($request, [
+            'article_files.*' => 'nullable|file|max:5120',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'infographic_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'asset_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'raw_content' => 'nullable|string',
+        ]);
+
+        $items = $this->collectImportItems($request, $parser);
+        if (empty($items)) {
+            return redirect()->back()->withInput()->withErrors([
+                'raw_content' => 'Please upload at least one .md / .txt / .html file or paste article content.',
+            ]);
+        }
+
+        $isPublished = $request->input('action_type') === 'publish' ? 1 : 0;
+        $duplicateMode = $request->input('duplicate_mode', 'unique');
+        $lang = $request->input('lang', 'en');
+        $featured = $request->boolean('featured') ? 1 : 0;
+        $cateIds = $request->has('cate_id') && is_array($request->cate_id)
+            ? implode(',', $request->cate_id)
+            : '';
+
+        // Store optional single featured / infographic images
+        $singleFeatured = $request->file('image') ? $this->storeBlogImage($request->file('image')) : '';
+        $singleInfo = null;
+        if ($request->file('infographic_image')) {
+            $infoFile = $request->file('infographic_image');
+            $infoDim = @getimagesize($infoFile->getRealPath());
+            $singleInfo = [
+                'filename' => $this->storeBlogImage($infoFile, false),
+                'width' => $infoDim[0] ?? null,
+                'height' => $infoDim[1] ?? null,
+            ];
+        }
+
+        // Store optional bulk images and index them for automatic filename matching
+        $bulkStoredImages = [];
+        if ($request->hasFile('asset_images')) {
+            foreach ($request->file('asset_images') as $imgFile) {
+                if (!$imgFile || !$imgFile->isValid()) {
+                    continue;
+                }
+                $origName = $imgFile->getClientOriginalName();
+                $imgDim = @getimagesize($imgFile->getRealPath());
+                $isInfographic = (stripos($origName, 'infographic') !== false);
+                $bulkStoredImages[] = [
+                    'orig_lower' => strtolower(pathinfo($origName, PATHINFO_FILENAME)),
+                    'filename' => $this->storeBlogImage($imgFile, !$isInfographic),
+                    'is_infographic' => $isInfographic,
+                    'width' => $imgDim[0] ?? null,
+                    'height' => $imgDim[1] ?? null,
+                ];
+            }
+        }
+
+        $columns = array_flip(Schema::getColumnListing('blogs'));
+        $created = [];
+        $updated = [];
+        $skipped = [];
+
+        foreach ($items as $idx => $item) {
+            $parsed = $item['parsed'];
+            $slug = $item['slug'];
+            $htmlContent = $parsed['content'];
+
+            // Match images: single-item direct uploads take precedence, then bulk asset matching
+            $featuredImg = (count($items) === 1 || $idx === 0) && $singleFeatured !== ''
+                ? $singleFeatured
+                : $this->matchBulkImage($bulkStoredImages, $item['source'], $slug, false);
+
+            $infoMatch = null;
+            if ((count($items) === 1 || $idx === 0) && $singleInfo !== null) {
+                $infoMatch = $singleInfo;
+            } else {
+                $matchedInfo = $this->matchBulkImageRecord($bulkStoredImages, $item['source'], $slug, true);
+                if ($matchedInfo !== null) {
+                    $infoMatch = $matchedInfo;
+                }
+            }
+
+            if ($infoMatch !== null) {
+                $infoAlt = trim((string) $request->input('infographic_alt', '')) ?: $parsed['heading'];
+                $htmlContent = $parser->injectInfographic(
+                    $htmlContent,
+                    $infoMatch['filename'],
+                    $infoAlt,
+                    $request->input('infographic_placement', 'after_intro'),
+                    $infoMatch['width'],
+                    $infoMatch['height']
+                );
+            }
+
+            $existing = Blog::where('slug', $slug)->first();
+            if ($existing) {
+                if ($duplicateMode === 'skip') {
+                    $skipped[] = $slug;
+                    continue;
+                }
+                if ($duplicateMode === 'update') {
+                    $this->fillAndSaveBlog($existing, $parsed, $htmlContent, $featuredImg, $cateIds, $lang, $featured, $isPublished, $columns);
+                    $updated[] = $slug;
+                    continue;
+                }
+                $slug = $this->makeUniqueBlogSlug($slug);
+            }
+
+            $blog = new Blog();
+            $parsed['slug'] = $slug;
+            $this->fillAndSaveBlog($blog, $parsed, $htmlContent, $featuredImg, $cateIds, $lang, $featured, $isPublished, $columns);
+            $created[] = $slug;
+        }
+
+        $statusText = $isPublished ? 'published' : 'saved as drafts';
+        $request->session()->flash('message.added', 'success');
+        $request->session()->flash(
+            'message.content',
+            sprintf(
+                'Smart Import complete: %d created (%s), %d updated, %d skipped.',
+                count($created),
+                $statusText,
+                count($updated),
+                count($skipped)
+            )
+        );
+
+        return redirect('/admin/blog');
+    }
+
+    /**
+     * Collect parsed articles from uploaded files and/or pasted content.
+     *
+     * @return array<int, array{source: string, slug: string, parsed: array<string, mixed>}>
+     */
+    private function collectImportItems(Request $request, MarkdownBlogParser $parser): array
+    {
+        $items = [];
+        $hasUploadedFiles = $request->hasFile('article_files');
+
+        if ($hasUploadedFiles) {
+            foreach ($request->file('article_files') as $file) {
+                if (!$file || !$file->isValid()) {
+                    continue;
+                }
+                $raw = (string) file_get_contents($file->getRealPath());
+                if (trim($raw) === '') {
+                    continue;
+                }
+                $origName = $file->getClientOriginalName();
+                $parsed = $parser->parse($raw, [], $origName);
+                $items[] = [
+                    'source' => $origName,
+                    'slug' => $parsed['slug'],
+                    'parsed' => $parsed,
+                ];
+            }
+        }
+
+        $rawContent = trim((string) $request->input('raw_content', ''));
+        if ($rawContent !== '') {
+            $overrides = $hasUploadedFiles ? [] : [
+                'heading' => $request->input('title'),
+                'slug' => $request->input('slug'),
+                'focus_keyword' => $request->input('focus_keyword'),
+                'meta_title' => $request->input('meta_title'),
+                'meta_descriptions' => $request->input('meta_descriptions'),
+                'meta_keywords' => $request->input('meta_keywords'),
+                'author_name' => $request->input('author_name'),
+                'author_title' => $request->input('author_title'),
+                'author_bio' => $request->input('author_bio'),
+            ];
+            $parsed = $parser->parse($rawContent, $overrides);
+            $items[] = [
+                'source' => 'Pasted Content',
+                'slug' => $parsed['slug'],
+                'parsed' => $parsed,
+            ];
+        } elseif (count($items) === 1) {
+            $raw = (string) file_get_contents($request->file('article_files')[0]->getRealPath());
+            $origName = $items[0]['source'];
+            $overrides = [
+                'heading' => $request->input('title'),
+                'slug' => $request->input('slug'),
+                'focus_keyword' => $request->input('focus_keyword'),
+                'meta_title' => $request->input('meta_title'),
+                'meta_descriptions' => $request->input('meta_descriptions'),
+                'meta_keywords' => $request->input('meta_keywords'),
+                'author_name' => $request->input('author_name'),
+                'author_title' => $request->input('author_title'),
+                'author_bio' => $request->input('author_bio'),
+            ];
+            $parsed = $parser->parse($raw, $overrides, $origName);
+            $items[0]['parsed'] = $parsed;
+            $items[0]['slug'] = $parsed['slug'];
+        }
+
+        return $items;
+    }
+
+    private function storeBlogImage($image, bool $withThumbnail = true): string
+    {
+        $ext = strtolower($image->getClientOriginalExtension());
+        $nameonly = preg_replace('/\..+$/', '', $image->getClientOriginalName());
+        $nameonly = preg_replace('/[^a-zA-Z0-9_-]/', '-', $nameonly);
+        $nameonly = trim(preg_replace('/-+/', '-', $nameonly), '-_') ?: 'blog-image';
+        $nameonly = substr($nameonly, 0, 80);
+
+        $destinationPath = public_path('/uploads/blogs');
+        if (!File::exists($destinationPath)) {
+            File::makeDirectory($destinationPath, 0775, true);
+        }
+
+        $imagename = "{$nameonly}.{$ext}";
+        if (File::exists($destinationPath . '/' . $imagename)) {
+            $imagename = "{$nameonly}_" . time() . '_' . substr(uniqid('', true), -4) . ".{$ext}";
+        }
+
+        if ($withThumbnail && $ext !== 'svg') {
+            $destinationPathThumb = public_path('/uploads/blogs/thumbnail');
+            if (!File::exists($destinationPathThumb)) {
+                File::makeDirectory($destinationPathThumb, 0775, true);
+            }
+            $img = Image::make($image->getRealPath());
+            $img->resize(450, 300, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            })->save($destinationPathThumb . '/' . $imagename);
+        }
+
+        $image->move($destinationPath, $imagename);
+
+        return $imagename;
+    }
+
+    private function matchBulkImage(array $storedImages, string $sourceName, string $slug, bool $wantInfographic): string
+    {
+        $rec = $this->matchBulkImageRecord($storedImages, $sourceName, $slug, $wantInfographic);
+        return $rec ? $rec['filename'] : '';
+    }
+
+    private function matchBulkImageRecord(array $storedImages, string $sourceName, string $slug, bool $wantInfographic): ?array
+    {
+        $haystackTokens = $this->significantTokens($sourceName . ' ' . $slug);
+        if (empty($haystackTokens) || empty($storedImages)) {
+            return null;
+        }
+
+        $bestScore = 0;
+        $bestMatch = null;
+        foreach ($storedImages as $img) {
+            if ($img['is_infographic'] !== $wantInfographic) {
+                continue;
+            }
+            $imgTokens = $this->significantTokens($img['orig_lower']);
+            $overlap = count(array_intersect($haystackTokens, $imgTokens));
+            if ($overlap > $bestScore) {
+                $bestScore = $overlap;
+                $bestMatch = $img;
+            }
+        }
+
+        return $bestScore >= 1 ? $bestMatch : null;
+    }
+
+    private function significantTokens(string $text): array
+    {
+        $parts = preg_split('/[^a-z0-9]+/i', strtolower($text));
+        $stop = ['jobnbiz', '2026', '2027', 'india', 'featured', 'infographic', 'md', 'webp', 'jpg', 'jpeg', 'png', 'how', 'to', 'for', 'in', 'the', 'and', 'a', 'of', 'your', 'pasted', 'content'];
+        $tokens = array_filter($parts, function ($p) use ($stop) {
+            return strlen($p) >= 2 && !in_array($p, $stop, true);
+        });
+        return array_values(array_unique($tokens));
+    }
+
+    private function makeUniqueBlogSlug(string $baseSlug): string
+    {
+        $candidate = $baseSlug;
+        $counter = 2;
+        while (Blog::where('slug', $candidate)->exists()) {
+            $candidate = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+        return $candidate;
+    }
+
+    private function fillAndSaveBlog(
+        Blog $blog,
+        array $parsed,
+        string $htmlContent,
+        string $featuredImg,
+        string $cateIds,
+        string $lang,
+        int $featured,
+        int $isPublished,
+        array $columns
+    ): void {
+        $data = [
+            'heading' => $parsed['heading'],
+            'slug' => $parsed['slug'],
+            'cate_id' => $cateIds !== '' ? $cateIds : ($blog->cate_id ?? ''),
+            'content' => $htmlContent,
+            'image' => $featuredImg !== '' ? $featuredImg : ($blog->image ?? ''),
+            'featured' => $featured,
+            'is_published' => $isPublished,
+            'lang' => $lang,
+            'focus_keyword' => $parsed['focus_keyword'],
+            'meta_title' => $parsed['meta_title'],
+            'meta_keywords' => $parsed['meta_keywords'],
+            'meta_descriptions' => $parsed['meta_descriptions'],
+            'canonical_url' => null,
+            'robots_index' => 'index',
+            'robots_follow' => 'follow',
+            'twitter_card' => 'summary_large_image',
+            'author_name' => $parsed['author_name'],
+            'author_title' => $parsed['author_title'],
+            'author_bio' => $parsed['author_bio'],
+        ];
+
+        foreach ($data as $column => $value) {
+            if (isset($columns[$column])) {
+                $blog->{$column} = $value;
+            }
+        }
+        $blog->save();
     }
 
     /**

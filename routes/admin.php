@@ -57,6 +57,9 @@ Route::group(['namespace' => 'Admin'], function () {
 
     Route::get('/blog', 'BlogsController@index')->name('blog');
     Route::post('/blog/import-prepared', 'BlogsController@importPrepared')->name('admin.blog.import.prepared');
+    Route::get('/blog/smart-import', 'BlogsController@showSmartImport')->name('admin.blog.smart_import');
+    Route::post('/blog/smart-import/preview', 'BlogsController@previewSmartImport')->name('admin.blog.smart_import.preview');
+    Route::post('/blog/smart-import', 'BlogsController@storeSmartImport')->name('admin.blog.smart_import.store');
     Route::get('/blog/add-new-blog', 'BlogsController@show_form')->name('add-new-blog');
     Route::post('/blog/create', 'BlogsController@create');
     Route::post('/blog/update', 'BlogsController@update');

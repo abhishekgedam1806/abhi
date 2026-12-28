@@ -221,9 +221,12 @@
                     <span class="title-icon"><i class="fa fa-newspaper-o"></i></span>
                     All Blog Posts & Articles ({{ $blogs->total() }})
                 </h1>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <a href="{{ url('/admin/blog_category') }}" class="btn btn-default" style="border-radius: 8px; font-weight: 600; font-size: 13px;">
                         <i class="fa fa-tags"></i> Blog Categories
+                    </a>
+                    <a href="{{ route('admin.blog.smart_import') }}" class="btn btn-success" style="background: #03855c; border-color: #03855c; border-radius: 8px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px;">
+                        <i class="fa fa-upload"></i> Smart Import (.md / Paste)
                     </a>
                     <a href="{{ route('add-new-blog') }}" class="btn-primary-custom">
                         <i class="fa fa-plus"></i> Add New Blog Post
