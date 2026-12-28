@@ -30,7 +30,7 @@ class LoginOtpMail extends Mailable
         $this->expiresMinutes = $expiresMinutes;
 
         $siteSetting = SiteSetting::first();
-        $this->siteName = $siteSetting ? $siteSetting->site_name : config('app.name', 'Jobs Portal');
+        $this->siteName = $siteSetting ? $siteSetting->site_name : config('app.name', 'JobNBiz');
     }
 
     /**

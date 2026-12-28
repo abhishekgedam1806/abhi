@@ -343,7 +343,7 @@
                 <div class="biz-hero-logo-row">
                     <div class="biz-hero-logo">
                         @if($business->logo)
-                        <img src="{{ $business->getLogoUrl() }}" alt="{{ $business->name }}">
+                        <img src="{{ $business->getLogoUrl() }}" alt="{{ $business->name }} logo">
                         @else
                         <i class="fa fa-building-o" style="font-size: 32px; color: #94A3B8;"></i>
                         @endif
@@ -484,11 +484,19 @@
                         This business is also actively hiring for the following roles:
                     </p>
                     @foreach($relatedJobs as $job)
+                    @php $bizJobComp = $job->getCompany(); $bizJobCity = $job->getCity('city'); @endphp
                     <div class="biz-job-card">
                         <div>
                             <a href="{{ route('job.detail', [$job->slug]) }}" class="biz-job-title">{{ $job->title }}</a>
                             <div style="font-size: 12px; color: #64748B; margin-top: 4px;">
-                                <span><i class="fa fa-map-marker"></i> {{ $job->getLocation() }}</span> • 
+                                @if($bizJobComp)
+                                    <a href="{{ route('company.detail', $bizJobComp->slug) }}" style="color: #2563EB; text-decoration: none; font-weight: 600;"><i class="fa fa-building-o"></i> {{ $bizJobComp->name }}</a> • 
+                                @endif
+                                @if(!empty($bizJobCity))
+                                    <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($bizJobCity)]) }}" style="color: #64748B; text-decoration: none;"><i class="fa fa-map-marker"></i> {{ $job->getLocation() }}</a> • 
+                                @else
+                                    <span><i class="fa fa-map-marker"></i> {{ $job->getLocation() }}</span> • 
+                                @endif
                                 <span><i class="fa fa-clock-o"></i> {{ $job->getJobType('job_type') }}</span>
                             </div>
                         </div>

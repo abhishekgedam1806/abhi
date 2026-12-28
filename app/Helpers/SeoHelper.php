@@ -95,7 +95,7 @@ class SeoHelper
     {
         return self::build(
             'JobNBiz – Latest Jobs in India | Fresher & IT Vacancies',
-            'Find the latest jobs in India for freshers and professionals. Search IT, sales, marketing, HR, work from home, and private job opportunities on JobNBiz.',
+            'Search the latest jobs in India for freshers and professionals. Find IT, sales, marketing, HR and work from home openings on JobNBiz.',
             'jobs in india, fresher jobs, IT jobs, work from home jobs, job portal india, private jobs india',
             ''
         );
@@ -104,13 +104,13 @@ class SeoHelper
     /**
      * 2. All Jobs — /jobs
      */
-    public static function jobList(): object
+    public static function jobList(string $canonicalPath = 'jobs'): object
     {
         return self::build(
-            'Latest Jobs in India | Search Job Vacancies | JobNBiz',
-            'Search verified job vacancies in India by title, skills, experience, location, and salary. Find and apply for top private company jobs on JobNBiz.',
+            'Latest Job Vacancies in India | JobNBiz',
+            'Browse current job openings in India. Filter by role, city, experience and salary, and apply online on JobNBiz.',
             'latest jobs india, job search, private job vacancies, hiring in india, urgent job openings',
-            'jobs'
+            $canonicalPath
         );
     }
 
@@ -120,8 +120,8 @@ class SeoHelper
     public static function companiesListing(): object
     {
         return self::build(
-            'Top Companies Hiring in India | Employer List | JobNBiz',
-            'Explore top companies and hiring employers in India. View verified company profiles, current job openings, and apply directly to employers on JobNBiz.',
+            'Companies Hiring in India | JobNBiz',
+            'Explore top companies and hiring employers in India. View company profiles, current job openings, and apply directly to employers on JobNBiz.',
             'top hiring companies, employers in india, company directory, recruiter profiles india',
             'companies'
         );
@@ -160,7 +160,7 @@ class SeoHelper
     {
         return self::build(
             'Pricing Plans & Job Posting Packages | JobNBiz India',
-            'Affordable job posting packages for recruiters and employers in India. Post jobs, access verified candidate resumes, and hire talent fast on JobNBiz.',
+            'Affordable job posting packages for recruiters and employers in India. Post jobs, access candidate resumes, and hire talent fast on JobNBiz.',
             'job posting plans, recruiter packages, hire talent india, post a job price, resume database access',
             'pricing'
         );
@@ -169,13 +169,13 @@ class SeoHelper
     /**
      * 12. Blog Listing — /blog
      */
-    public static function blogListing(): object
+    public static function blogListing(string $canonicalPath = 'blog'): object
     {
         return self::build(
-            'Career Tips, Resume & Interview Advice | JobNBiz Blog',
+            'Career Tips, Resume & Interview Advice | JobNBiz',
             'Read actionable career guides, resume tips, interview preparation advice, and HR insights to accelerate your job search and professional career growth.',
             'career tips, interview advice, resume building guide, career growth, job search tips',
-            'blog'
+            $canonicalPath
         );
     }
 
@@ -185,8 +185,8 @@ class SeoHelper
     public static function businessListing(): object
     {
         return self::build(
-            'Business Directory India | Local Services & Shops | JobNBiz',
-            'Discover verified local businesses, stores, and service providers across India. Connect with local companies and grow your business network on JobNBiz.',
+            'Local Business Directory in India | JobNBiz',
+            'Discover local businesses, stores, and service providers across India. Connect with local companies and grow your business network on JobNBiz.',
             'business directory india, local businesses, find services near me, b2b directory india',
             'businesses'
         );
@@ -195,15 +195,15 @@ class SeoHelper
     /**
      * Business Directory by City — /businesses/{city}
      */
-    public static function businessCity(string $city): object
+    public static function businessCity(string $city, string $canonicalPath = ''): object
     {
         $slug = \Illuminate\Support\Str::slug($city);
         $isNagpur = (strtolower($city) === 'nagpur');
         return self::build(
             "Businesses & Local Services in {$city} | JobNBiz",
-            "Discover verified local businesses, shops, and services in {$city}. Browse the JobNBiz business directory for trusted services and professionals.",
+            "Discover local businesses, shops, and services in {$city}. Browse the JobNBiz business directory for trusted services and professionals.",
             "businesses in {$city}, local services {$city}, shops in {$city}, {$city} business directory",
-            "businesses/{$slug}",
+            $canonicalPath ?: "businesses/{$slug}",
             '',
             $isNagpur ? self::GEO_NAGPUR : ''
         );
@@ -212,27 +212,28 @@ class SeoHelper
     /**
      * Business Directory by Category — /businesses/category/{slug}
      */
-    public static function businessCategory(string $categoryName, string $slug = ''): object
+    public static function businessCategory(string $categoryName, string $slug = '', string $canonicalPath = ''): object
     {
         return self::build(
             "Top {$categoryName} Services in India | Business Directory | JobNBiz",
-            "Find verified {$categoryName} services, companies and professionals in India. View contact numbers, reviews and addresses on JobNBiz.",
+            "Find {$categoryName} services, companies and professionals in India. View contact numbers, reviews and addresses on JobNBiz.",
             "{$categoryName}, top {$categoryName} services, find {$categoryName} india, best {$categoryName}",
-            $slug ? "businesses/{$slug}" : 'businesses'
+            $canonicalPath ?: ($slug ? "businesses/category/{$slug}" : 'businesses')
         );
     }
 
     /**
      * Business Directory by Category + City
      */
-    public static function businessCategoryCity(string $categoryName, string $city, string $slug = ''): object
+    public static function businessCategoryCity(string $categoryName, string $city, string $slug = '', string $canonicalPath = ''): object
     {
+        $citySlug = \Illuminate\Support\Str::slug($city);
         $isNagpur = (strtolower($city) === 'nagpur');
         return self::build(
             "Top {$categoryName} in {$city} | Local Business Directory | JobNBiz",
-            "Find verified {$categoryName} in {$city}. Check contact numbers, address, WhatsApp, directions, reviews and business hours on JobNBiz.",
+            "Find {$categoryName} in {$city}. Check contact numbers, address, WhatsApp, directions, reviews and business hours on JobNBiz.",
             "{$categoryName} in {$city}, best {$categoryName} {$city}, {$city} {$categoryName} services",
-            $slug ? "businesses/{$slug}" : 'businesses',
+            $canonicalPath ?: ($slug ? "businesses/{$citySlug}/{$slug}" : 'businesses'),
             '',
             $isNagpur ? self::GEO_NAGPUR : ''
         );
@@ -245,49 +246,52 @@ class SeoHelper
     /**
      * 3. City Jobs — /jobs-in-{city}
      */
-    public static function city(string $cityName): object
+    public static function city(string $cityName, int $count = 0, string $canonicalPath = ''): object
     {
         $slug     = \Illuminate\Support\Str::slug($cityName);
         $isNagpur = (strtolower($cityName) === 'nagpur');
 
-        if ($isNagpur) {
-            return self::build(
-                'Jobs in Nagpur | Latest Vacancies & Hiring | JobNBiz',
-                'Find the latest job openings in Nagpur for freshers and experienced candidates. Explore IT, sales, back office, accounts, and part-time jobs in Nagpur.',
-                'jobs in nagpur, nagpur job vacancies, fresher jobs nagpur, private jobs in nagpur, IT jobs nagpur',
-                'jobs-in-nagpur',
-                '',
-                self::GEO_NAGPUR
-            );
+        if ($count === 1) {
+            $desc = "1 job opening in {$cityName} for freshers and experienced candidates. See roles, companies and apply online.";
+        } elseif ($count > 1) {
+            $desc = "{$count} job openings in {$cityName} for freshers and experienced candidates. See roles, companies and apply online.";
+        } else {
+            $desc = "Job openings in {$cityName} for freshers and experienced candidates. See roles, companies and apply online.";
         }
 
+        $keywords = $isNagpur
+            ? 'jobs in nagpur, nagpur job vacancies, fresher jobs nagpur, private jobs in nagpur, IT jobs nagpur'
+            : "jobs in {$cityName}, {$cityName} jobs, latest jobs in {$cityName}, job vacancy in {$cityName}, fresher jobs in {$cityName}";
+
         return self::build(
-            "Jobs in {$cityName} | Latest Vacancies & Hiring | JobNBiz",
-            "Find the latest jobs in {$cityName} for freshers and experienced candidates. Explore IT, sales, marketing, accounts, and private job vacancies on JobNBiz.",
-            "jobs in {$cityName}, {$cityName} jobs, latest jobs in {$cityName}, job vacancy in {$cityName}, fresher jobs in {$cityName}",
-            "jobs-in-{$slug}"
+            "Jobs in {$cityName} – Latest Vacancies | JobNBiz",
+            $desc,
+            $keywords,
+            $canonicalPath ?: "jobs-in-{$slug}",
+            '',
+            $isNagpur ? self::GEO_NAGPUR : ''
         );
     }
 
     /**
      * 4. Category Jobs — /jobs/category/{slug}
      */
-    public static function category(string $categoryName, string $categorySlug = ''): object
+    public static function category(string $categoryName, string $categorySlug = '', string $canonicalPath = ''): object
     {
         $slug = $categorySlug ?: \Illuminate\Support\Str::slug($categoryName);
 
         return self::build(
             "{$categoryName} Jobs in India | Hiring Now | JobNBiz",
-            "Find the latest {$categoryName} jobs in India for freshers and experienced candidates. Browse verified {$categoryName} vacancies on JobNBiz.",
+            "Find the latest {$categoryName} jobs in India for freshers and experienced candidates. Browse {$categoryName} vacancies on JobNBiz.",
             "{$categoryName} jobs, {$categoryName} jobs india, {$categoryName} vacancies, {$categoryName} hiring",
-            "jobs/category/{$slug}"
+            $canonicalPath ?: "jobs/category/{$slug}"
         );
     }
 
     /**
      * 5. Category + City — /jobs-in-{city}/{category}
      */
-    public static function categoryCity(string $categoryName, string $cityName): object
+    public static function categoryCity(string $categoryName, string $cityName, string $canonicalPath = ''): object
     {
         $citySlug = \Illuminate\Support\Str::slug($cityName);
         $catSlug  = \Illuminate\Support\Str::slug($categoryName);
@@ -321,7 +325,7 @@ class SeoHelper
                 "{$categoryName} Jobs in Nagpur | Latest Vacancies | JobNBiz",
                 "Explore and apply for latest {$categoryName} jobs in Nagpur. Check salary, requirements and apply online on JobNBiz.",
                 $nagKw,
-                "jobs-in-{$citySlug}/{$catSlug}",
+                $canonicalPath ?: "jobs-in-{$citySlug}/{$catSlug}",
                 '',
                 self::GEO_NAGPUR
             );
@@ -331,7 +335,7 @@ class SeoHelper
             "{$categoryName} Jobs in {$cityName} | Latest Vacancies | JobNBiz",
             "Explore and apply for latest {$categoryName} jobs in {$cityName}. Check salary, eligibility and vacancies on JobNBiz.",
             "{$categoryName} jobs in {$cityName}, {$cityName} {$categoryName} vacancies, {$categoryName} fresher jobs {$cityName}",
-            "jobs-in-{$citySlug}/{$catSlug}"
+            $canonicalPath ?: "jobs-in-{$citySlug}/{$catSlug}"
         );
     }
 
@@ -341,26 +345,28 @@ class SeoHelper
     public static function jobDetail(
         string $jobTitle,
         string $companyName,
-        string $cityName  = '',
-        string $jobSlug   = '',
-        string $jobType   = '',
-        string $salary    = '',
-        string $lastDate  = '',
-        bool   $isExpired = false
+        string $cityName      = '',
+        string $jobSlug       = '',
+        string $jobType       = '',
+        string $salary        = '',
+        string $lastDate      = '',
+        bool   $isExpired     = false,
+        string $canonicalPath = ''
     ): object {
-        $locationPart = $cityName ? " in {$cityName}" : '';
-        $rawTitle     = "{$jobTitle} at {$companyName}{$locationPart} | JobNBiz";
-        $title        = (mb_strlen($rawTitle) > 60)
-                        ? "{$jobTitle} at {$companyName}{$locationPart}"
-                        : $rawTitle;
+        $jobTitle     = trim($jobTitle);
+        $companyName  = trim($companyName);
+        $cityName     = trim($cityName);
+        $locationPart = $cityName !== '' ? " in {$cityName}" : '';
+        $companyPart  = $companyName !== '' ? " at {$companyName}" : '';
 
-        $desc = "Apply for {$jobTitle} at {$companyName}{$locationPart}.";
-        if ($jobType)    $desc .= " {$jobType}.";
-        if ($salary)     $desc .= " Salary: {$salary}.";
-        $desc .= ' View job requirements and apply online on JobNBiz.';
+        $title = "{$jobTitle} Job{$locationPart}{$companyPart} | JobNBiz";
 
-        $catSuffix = $cityName ? " {$cityName}" : ' india';
-        $keywords  = "{$jobTitle} jobs in{$catSuffix}, {$jobTitle} vacancy, {$companyName} jobs, {$companyName} vacancy";
+        $desc = $companyName !== ''
+            ? "{$companyName} is hiring a {$jobTitle}{$locationPart}. Check experience, skills and last date, then apply on JobNBiz."
+            : "Hiring a {$jobTitle}{$locationPart}. Check experience, skills and last date, then apply on JobNBiz.";
+
+        $catSuffix = $cityName !== '' ? " {$cityName}" : ' india';
+        $keywords  = "{$jobTitle} jobs in{$catSuffix}, {$jobTitle} vacancy" . ($companyName !== '' ? ", {$companyName} jobs, {$companyName} vacancy" : '');
         $robotsVal = $isExpired ? 'noindex, follow' : self::robots();
         $isNagpur  = (strtolower($cityName) === 'nagpur');
 
@@ -368,7 +374,7 @@ class SeoHelper
             $title,
             $desc,
             $keywords,
-            $jobSlug ? "job/{$jobSlug}" : 'jobs',
+            $canonicalPath ?: ($jobSlug ? "job/{$jobSlug}" : 'jobs'),
             $robotsVal,
             $isNagpur ? self::GEO_NAGPUR : ''
         );
@@ -478,13 +484,14 @@ class SeoHelper
     /**
      * Header B — noindex pages (login, register, dashboard, etc.)
      */
-    public static function noindex(string $pageLabel = 'JobNBiz'): object
+    public static function noindex(string $pageLabel = 'JobNBiz', string $canonicalPath = ''): object
     {
+        $path = $canonicalPath !== '' ? $canonicalPath : ltrim((string) request()->path(), '/');
         return self::build(
             "JobNBiz – {$pageLabel}",
             '',
             '',
-            '',
+            $path === '/' ? '' : $path,
             'noindex, follow'
         );
     }

@@ -557,7 +557,7 @@
                     </div>
                     <div class="adm-pkg-meta">
                         <span><i class="fa fa-calendar"></i> {{ $company->package_start_date ? $company->package_start_date->format('d M, Y') : 'N/A' }} - {{ $company->package_end_date ? $company->package_end_date->format('d M, Y') : 'N/A' }}</span>
-                        <span><strong>{{ (int)$company->availed_jobs_quota }} / {{ (int)$company->jobs_quota }} Jobs</strong></span>
+                        <span><strong>{{ (int)$company->availed_jobs_quota }} / {{ (int)$company->jobs_quota }} {{ (int)$company->jobs_quota === 1 ? 'Job' : 'Jobs' }}</strong></span>
                     </div>
                     @php
                         $quotaPct = ($company->jobs_quota > 0) ? round(($company->availed_jobs_quota / $company->jobs_quota) * 100) : 0;

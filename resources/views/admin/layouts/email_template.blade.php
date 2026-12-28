@@ -121,7 +121,7 @@
                                             @if(!empty($siteSetting->site_logo))
                                             <a href="{{ url('/login') }}"><img src="{{ asset('/') }}sitesetting_images/thumb/{{ $siteSetting->site_logo }}" alt="{{ $siteSetting->site_name ?? '' }}" style="max-height:50px;" /></a>
                                             @else
-                                            <a href="{{ url('/login') }}" style="font-size:18px; font-weight:bold; color:#2563EB; text-decoration:none;">{{ $siteSetting->site_name ?? 'Job Portal' }}</a>
+                                            <a href="{{ url('/login') }}" style="font-size:18px; font-weight:bold; color:#2563EB; text-decoration:none;">{{ $siteSetting->site_name ?? 'JobNBiz' }}</a>
                                             @endif</td>
                                     </tr>
                                 </table></td>

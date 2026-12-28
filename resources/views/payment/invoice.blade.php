@@ -161,7 +161,7 @@
     {{-- Header --}}
     <div class="invoice-header">
         <div>
-            <div class="site-logo">{{ $siteSetting->site_name ?? 'JOB PORTAL' }}</div>
+            <div class="site-logo">{{ $siteSetting->site_name ?? 'JobNBiz' }}</div>
             <div style="font-size: 13px; color: #64748B; margin-top: 6px;">
                 {{ $siteSetting->mail_to_address ?? 'support@jobportal.com' }}<br>
                 India
@@ -214,7 +214,8 @@
                 </td>
                 <td>{{ ucfirst($order->package_type) }}</td>
                 <td>{{ $order->package->package_num_days ?? '30' }} Days</td>
-                <td>{{ $order->package->package_num_listings ?? '10' }} Jobs</td>
+                @php $invoiceListings = (int) ($order->package->package_num_listings ?? 10); @endphp
+                <td>{{ $invoiceListings }} {{ $invoiceListings === 1 ? 'Job' : 'Jobs' }}</td>
                 <td style="text-align: right; font-weight: 700;">₹{{ number_format($order->package_price, 2) }}</td>
             </tr>
         </tbody>
@@ -254,7 +255,7 @@
     {{-- Footer Terms --}}
     <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 40px; font-size: 12px; color: #94A3B8; text-align: center;">
         This is a computer-generated invoice and requires no physical signature.<br>
-        Thank you for choosing {{ $siteSetting->site_name ?? 'Job Portal' }}!
+        Thank you for choosing {{ $siteSetting->site_name ?? 'JobNBiz' }}!
     </div>
 
 </div>

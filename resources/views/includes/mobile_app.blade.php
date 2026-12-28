@@ -3,7 +3,7 @@
         <div class="row">
             <div class="col-md-5 col-sm-6"> 
                 <!--app image Start-->
-                <div class="appimg"><img src="{{asset('/')}}images/app-mobile.png" alt="Jobs Portal App" width="320" height="340" loading="lazy" /></div>
+                <div class="appimg"><img src="{{asset('/')}}images/app-mobile.png" alt="JobNBiz App" width="320" height="340" loading="lazy" /></div>
                 <!--app image end--> 
             </div>
             <div class="col-md-7 col-sm-6"> 

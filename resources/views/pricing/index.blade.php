@@ -6,7 +6,7 @@
 <!-- Header end -->
 
 <!-- Inner Page Title start -->
-@include('includes.inner_page_title', ['page_title' => __('Pricing & Membership Plans')])
+@include('includes.inner_page_title', ['page_title' => __('Pricing & Membership Plans'), 'heading_tag' => 'div'])
 <!-- Inner Page Title end -->
 
 @push('styles')

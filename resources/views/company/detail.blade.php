@@ -6,7 +6,7 @@
 <!-- Header end -->
 
 <!-- Inner Page Title start -->
-@include('includes.inner_page_title', ['page_title'=>__('Company Detail')])
+@include('includes.inner_page_title', ['page_title'=>__('Company Detail'), 'heading_tag' => 'div'])
 <!-- Inner Page Title end -->
 
 @push('styles')
@@ -81,7 +81,7 @@
                         <!-- Company Avatar -->
                         <div style="width: 88px; height: 88px; border-radius: 18px; overflow: hidden; border: 2px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.05); flex-shrink: 0;">
                             @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                                <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo" style="width: 100%; height: 100%; object-fit: cover;">
                             @else
                                 <div style="width: 100%; height: 100%; background: #EFF6FF; color: #2563EB; font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center;">
                                     {{ strtoupper(substr($company->name ?: 'C', 0, 1)) }}
@@ -152,7 +152,7 @@
                                     @php
                                         $cleanWa = preg_replace('/[^0-9]/', '', $company->whatsapp_number);
                                     @endphp
-                                    <a href="https://api.whatsapp.com/send?phone={{ $cleanWa }}&text=Hello%20{{ urlencode($company->name) }}%2C%20I%20saw%20your%20company%20profile%20on%20Jobs%20Portal." target="_blank" style="background: #03855c; color: #FFFFFF; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                    <a href="https://api.whatsapp.com/send?phone={{ $cleanWa }}&text=Hello%20{{ urlencode($company->name) }}%2C%20I%20saw%20your%20company%20profile%20on%20JobNBiz." target="_blank" style="background: #03855c; color: #FFFFFF; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                                         <i class="fa fa-whatsapp"></i> {{__('WhatsApp HR')}}
                                     </a>
                                 @endif
@@ -239,9 +239,9 @@
                                                 </span>
                                             @endif
                                             @if($companyJob->getCity('city'))
-                                                <span style="color: #64748B; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                                                <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($companyJob->getCity('city'))]) }}" style="color: #64748B; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; text-decoration: none;">
                                                     <i class="fa fa-map-marker text-danger"></i> {{ $companyJob->getCity('city') }}
-                                                </span>
+                                                </a>
                                             @endif
                                         </div>
 

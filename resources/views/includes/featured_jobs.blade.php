@@ -265,9 +265,9 @@
                                 @endif
 
                                 @if(!empty($featuredJob->getCity('city')))
-                                    <span class="fj-pill fj-pill-loc">
+                                    <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($featuredJob->getCity('city'))]) }}" class="fj-pill fj-pill-loc" style="text-decoration: none;">
                                         <i class="fa fa-map-marker"></i> {{ $featuredJob->getCity('city') }}
-                                    </span>
+                                    </a>
                                 @endif
 
                                 @if(!empty($featuredJob->salary_from) || !empty($featuredJob->salary_to))

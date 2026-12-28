@@ -515,7 +515,7 @@
                                                         <div style="display: flex; justify-content: space-between; align-items: center;">
                                                             <div>
                                                                 <div style="font-size: 13.5px; font-weight: 800; color: #0F172A;">{{ $upkg->package_title }}</div>
-                                                                <div style="font-size: 11.5px; color: #64748B;">{{ $upkg->package_num_listings }} Jobs &bull; {{ $upkg->package_num_days }} Days</div>
+                                                                <div style="font-size: 11.5px; color: #64748B;">{{ $upkg->package_num_listings }} {{ (int) $upkg->package_num_listings === 1 ? __('Job') : __('Jobs') }} &bull; {{ $upkg->package_num_days }} {{ (int) $upkg->package_num_days === 1 ? __('Day') : __('Days') }}</div>
                                                             </div>
                                                             <div style="font-size: 14px; font-weight: 900; color: #03855c;">
                                                                 {{ $siteSetting->default_currency_code }}{{ $upkg->package_price }}
@@ -558,7 +558,7 @@
                                                     </span>
                                                 </div>
                                                 <div style="font-size: 12px; color: #64748B; margin-bottom: 10px;">
-                                                    {{__('Post')}} <strong>{{ $npkg->package_num_listings }} {{__('Jobs')}}</strong> &bull; {{ $npkg->package_num_days }} {{__('Days Duration')}}
+                                                    {{__('Post')}} <strong>{{ $npkg->package_num_listings }} {{ (int) $npkg->package_num_listings === 1 ? __('Job') : __('Jobs') }}</strong> &bull; {{ $npkg->package_num_days }} {{__('Days Duration')}}
                                                 </div>
 
                                                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">

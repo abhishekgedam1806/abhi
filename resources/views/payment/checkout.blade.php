@@ -162,7 +162,7 @@ var currentOptions = {
     "key": "{{ $razorpayKey }}",
     "amount": "{{ $result['amount_paise'] }}",
     "currency": "{{ $order->currency }}",
-    "name": "{{ $siteSetting->site_name ?? 'Job Portal' }}",
+    "name": "{{ $siteSetting->site_name ?? 'JobNBiz' }}",
     "description": "{{ $order->package_title }} Package",
     "image": "{{ asset('sitesetting_images/thumb/' . ($siteSetting->site_logo ?? '')) }}",
     "order_id": "{{ $order->gateway_order_id }}",

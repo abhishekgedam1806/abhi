@@ -571,7 +571,7 @@ if ($featuredCities->isEmpty()) {
                             <div style="min-width: 0; flex: 1;">
                                 <div class="city-card-name">{{ $c->city }}</div>
                                 <div class="city-card-jobs">
-                                    {{ $cityJobs > 0 ? $cityJobs . ' ' . __('Jobs') : __('Explore Jobs') }}
+                                    {{ $cityJobs > 0 ? $cityJobs . ' ' . __((int) $cityJobs === 1 ? 'Job' : 'Jobs') : __('Explore Jobs') }}
                                 </div>
                             </div>
                             <i class="fa fa-angle-right city-card-arrow"></i>

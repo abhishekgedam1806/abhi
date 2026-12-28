@@ -115,17 +115,27 @@ class JobController extends Controller
         $currencies = DataArrayHelper::currenciesArray();
 
         // ── Phase 1 SEO: Build $seo via central SeoHelper ──────────────────────────
+        $currentPath = ltrim($request->path(), '/');
         if ($request->filled('seo_category_name') && $request->filled('seo_city_name')) {
             $seo = \App\Helpers\SeoHelper::categoryCity(
                 $request->input('seo_category_name'),
-                $request->input('seo_city_name')
+                $request->input('seo_city_name'),
+                $currentPath
             );
         } elseif ($request->filled('seo_city_name')) {
-            $seo = \App\Helpers\SeoHelper::city($request->input('seo_city_name'));
+            $seo = \App\Helpers\SeoHelper::city(
+                $request->input('seo_city_name'),
+                (int) $jobs->total(),
+                $currentPath
+            );
         } elseif ($request->filled('seo_category_name')) {
-            $seo = \App\Helpers\SeoHelper::category($request->input('seo_category_name'));
+            $seo = \App\Helpers\SeoHelper::category(
+                $request->input('seo_category_name'),
+                '',
+                $currentPath
+            );
         } else {
-            $seo = \App\Helpers\SeoHelper::jobList();
+            $seo = \App\Helpers\SeoHelper::jobList($currentPath ?: 'jobs');
         }
         // ─────────────────────────────────────────────────────────────────────────────
 
@@ -360,12 +370,17 @@ class JobController extends Controller
         /*         * ************************************************** */
         // Phase 1 SEO: Build job detail SEO via SeoHelper
         $detailCompany = $job->getCompany();
-        $detailCity    = optional($job->city)->city ?? '';
+        $detailCity    = $job->is_freelance ? '' : ($job->getCity('city') ?: (optional($job->city)->city ?? ''));
         $seo = \App\Helpers\SeoHelper::jobDetail(
             $job->title,
             optional($detailCompany)->name ?? '',
             $detailCity,
-            $job->slug
+            $job->slug,
+            '',
+            '',
+            '',
+            false,
+            ltrim($request->path(), '/')
         );
 
         if (!Auth::check()) {

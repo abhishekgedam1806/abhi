@@ -95,9 +95,9 @@ class LoginController extends Controller
 
         // 6. Send OTP Email
         try {
-            Mail::raw("Your Job Portal login verification code is: {$otpCode}\n\nThis OTP is valid for 10 minutes. Please do not share it with anyone.", function ($message) use ($email) {
+            Mail::raw("Your JobNBiz login verification code is: {$otpCode}\n\nThis OTP is valid for 10 minutes. Please do not share it with anyone.", function ($message) use ($email) {
                 $message->to($email)
-                    ->subject('Your Login OTP - Job Portal');
+                    ->subject('Your Login OTP - JobNBiz');
             });
         } catch (\Exception $e) {
             // Log mail exception if SMTP fails, continue for test/local

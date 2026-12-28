@@ -17,7 +17,7 @@
                     }
                 @endphp
                 <img src="{{ $primaryLogo }}?v={{ $logoVersion }}" 
-                     alt="{{ $siteSetting->site_name ?? 'JobNBiz' }}" 
+                     alt="JobNBiz logo" 
                      width="160" height="40" 
                      style="max-height: 40px; width: auto; object-fit: contain;" 
                      onerror="this.onerror=null; this.src='{{ asset('images/jobnbiz-logo.png') }}';"
@@ -255,7 +255,7 @@
 
                         {{-- 💻 DESKTOP PWA INSTALL BUTTON --}}
                         <li class="nav-item d-none d-lg-block" id="pwaHeaderBtn">
-                            <a href="javascript:void(0);" onclick="installPwaApp()" class="nav-link" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF !important; border-radius: 6px; font-weight: 700; padding: 6px 12px; margin-left: 8px;" title="Install Jobs Portal App">
+                            <a href="javascript:void(0);" onclick="installPwaApp()" class="nav-link" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF !important; border-radius: 6px; font-weight: 700; padding: 6px 12px; margin-left: 8px;" title="Install JobNBiz App">
                                 <i class="fa fa-download" style="margin-right: 4px;"></i> {{ __('Install App') }}
                             </a>
                         </li>

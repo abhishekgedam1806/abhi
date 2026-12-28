@@ -4,7 +4,7 @@
 @include('includes.header')
 <!-- Header end -->
 <!-- Inner Page Title start -->
-@include('includes.inner_page_title', ['page_title'=>__('Blog')])
+@include('includes.inner_page_title', ['page_title'=>__('Blog'), 'heading_tag' => 'div'])
 <!-- Inner Page Title end -->
 
 <header id="joblisting-headerwrap" class="d-none d-sm-block">
@@ -46,7 +46,14 @@
 
                                 <div class="post-header">
                                     <h4><a href="{{route('blog-detail',$blog->slug)}}">{{$blog->heading}}</a></h4>
-                                    <div class="postmeta">Category : {!!implode(', ',$cate_array)!!}
+                                    <div class="postmeta">
+                                        <span><i class="fa fa-user-circle"></i> {{ $blog->getAuthorName() }}</span>
+                                        @if(!empty($blog->created_at))
+                                        <span> &bull; <i class="fa fa-calendar-o"></i> {{ date('M d, Y', strtotime($blog->created_at)) }}</span>
+                                        @endif
+                                        @if(!empty($cate_array))
+                                        <span> &bull; Category : {!!implode(', ',$cate_array)!!}</span>
+                                        @endif
                                     </div>
                                 </div>
                                 <p>{!! \Illuminate\Support\Str::limit($blog->content, $limit = 150, $end = '...') !!}</p>

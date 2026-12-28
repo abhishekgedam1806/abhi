@@ -339,7 +339,11 @@
                                     <a href="{{ route('edit-blog', $blog->id) }}" class="btn-action-icon" title="Edit Blog Post">
                                         <i class="fa fa-pencil text-primary"></i>
                                     </a>
-                                    <button type="button" class="btn-action-icon text-danger" onclick="deleteBlog({{ $blog->id }}, '{{ addslashes($blog->heading) }}')" title="Delete Blog Post">
+                                    <button type="button"
+                                            class="btn-action-icon text-danger btn-delete-blog"
+                                            data-id="{{ $blog->id }}"
+                                            data-title="{{ $blog->heading }}"
+                                            title="Delete Blog Post">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </td>
@@ -395,6 +399,9 @@
     </div>
 </div>
 
+@endsection
+
+@push('scripts')
 <script>
 var deleteBlogId = null;
 
@@ -404,26 +411,34 @@ function deleteBlog(id, title) {
     $('#modalDeleteBlog').modal('show');
 }
 
-$('#btnConfirmDelete').on('click', function() {
+$(document).on('click', '.btn-delete-blog', function() {
+    var id = $(this).data('id');
+    var title = $(this).attr('data-title') || '';
+    deleteBlog(id, title);
+});
+
+$(document).on('click', '#btnConfirmDelete', function() {
     if (!deleteBlogId) return;
+    var targetId = deleteBlogId;
     var $btn = $(this);
     $btn.prop('disabled', true).text('Deleting...');
 
     $.ajax({
-        url: '{{ url("admin/blog") }}/' + deleteBlogId,
-        type: 'DELETE',
+        url: '{{ url("admin/blog") }}/' + targetId + '/delete',
+        type: 'POST',
         data: {
             _token: '{{ csrf_token() }}'
         },
         success: function(res) {
             $('#modalDeleteBlog').modal('hide');
-            $('#blog-row-' + deleteBlogId).fadeOut(300, function() { $(this).remove(); });
+            $('#blog-row-' + targetId).fadeOut(300, function() { $(this).remove(); });
             deleteBlogId = null;
             $btn.prop('disabled', false).text('Delete Permanently');
         },
         error: function(err) {
             $btn.prop('disabled', false).text('Delete Permanently');
-            alert('Failed to delete blog post. Please refresh.');
+            var msg = (err.responseJSON && err.responseJSON.message) ? err.responseJSON.message : 'Failed to delete blog post. Please refresh.';
+            alert(msg);
         }
     });
 });
@@ -455,4 +470,4 @@ function toggleBlogStatus(btn, id) {
     });
 }
 </script>
-@endsection
+@endpush

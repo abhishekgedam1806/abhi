@@ -22,4 +22,4 @@
     $rawPhone = preg_replace('/[^0-9]/', '', $siteSetting->site_phone_primary ?? '7038424139');
     $waPhone = (strlen($rawPhone) == 10) ? '91' . $rawPhone : $rawPhone;
 @endphp
-<a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20Jobs%20Portal" target="_blank" rel="noopener noreferrer" title="WhatsApp Support" aria-label="WhatsApp Support"><i class="fa fa-whatsapp" aria-hidden="true"></i></a>
+<a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20JobNBiz" target="_blank" rel="noopener noreferrer" title="WhatsApp Support" aria-label="WhatsApp Support"><i class="fa fa-whatsapp" aria-hidden="true"></i></a>

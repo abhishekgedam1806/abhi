@@ -361,7 +361,7 @@ $c3_btn_url = !empty($siteSetting->journey_c3_btn_url) ? url($siteSetting->journ
                     {{-- LEFT: Larger, well-proportioned portrait image --}}
                     <div class="jc-image-col">
                         <img src="{{ $c1_img }}" 
-                             alt="{{ $c1_title }}" 
+                             alt="{{ $c1_title }} - Find jobs on JobNBiz" 
                              class="jc-photo-fill"
                              onerror="this.src='{{ asset('images/seeker-woman.jpg') }}'">
                     </div>
@@ -392,7 +392,7 @@ $c3_btn_url = !empty($siteSetting->journey_c3_btn_url) ? url($siteSetting->journ
                     <div class="jc-image-col">
                         <div class="jc-cutout-wrap">
                             <img src="{{ $c2_img }}" 
-                                 alt="{{ $c2_title }}" 
+                                 alt="{{ $c2_title }} - Hire talent on JobNBiz" 
                                  class="jc-cutout-img"
                                  onerror="this.src='{{ asset('images/hero-man.png') }}'">
                         </div>
@@ -423,7 +423,7 @@ $c3_btn_url = !empty($siteSetting->journey_c3_btn_url) ? url($siteSetting->journ
                     {{-- LEFT: Storefront business photo --}}
                     <div class="jc-image-col">
                         <img src="{{ $c3_img }}" 
-                             alt="{{ $c3_title }}" 
+                             alt="{{ $c3_title }} - Local directory on JobNBiz" 
                              class="jc-photo-fill"
                              onerror="this.src='{{ asset('images/store-business.jpg') }}'">
                     </div>

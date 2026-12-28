@@ -24,7 +24,7 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": {!! json_encode($siteSetting->site_name ?? 'Jobs Portal') !!},
+    "name": {!! json_encode($siteSetting->site_name ?? 'JobNBiz') !!},
     "logo": {
       "@type": "ImageObject",
       "url": "{{ asset('sitesetting_images/thumb/' . ($siteSetting->site_logo ?? '')) }}"
@@ -263,7 +263,7 @@
 <!-- Header end -->
 
 <!-- Inner Page Title start -->
-@include('includes.inner_page_title', ['page_title' => __('Career Articles & Guides')])
+@include('includes.inner_page_title', ['page_title' => __('Career Articles & Guides'), 'heading_tag' => 'div'])
 <!-- Inner Page Title end -->
 
 <div class="listpgWraper" style="background: #F8FAFC; padding: 40px 0;">
@@ -341,25 +341,26 @@
                         </div>
                         <div>
                             @foreach($related_jobs as $relJob)
-                            <a href="{{ route('job.detail', [$relJob->slug]) }}" class="related-job-item">
+                            @php $relJobComp = $relJob->getCompany(); $relJobCity = $relJob->getCity(); @endphp
+                            <div class="related-job-item">
                                 <div>
-                                    <div class="related-job-title">{{ $relJob->title }}</div>
+                                    <div class="related-job-title"><a href="{{ route('job.detail', [$relJob->slug]) }}" style="color: inherit; text-decoration: none;">{{ $relJob->title }}</a></div>
                                     <div class="related-job-meta">
-                                        @if($relJob->getCompany())
-                                        <span><i class="fa fa-building-o"></i> {{ $relJob->getCompany()->name }}</span>
+                                        @if($relJobComp)
+                                        <a href="{{ route('company.detail', $relJobComp->slug) }}" style="color: inherit; text-decoration: none;"><i class="fa fa-building-o"></i> {{ $relJobComp->name }}</a>
                                         @endif
-                                        @if($relJob->getCity())
-                                        <span><i class="fa fa-map-marker"></i> {{ $relJob->getCity()->city }}</span>
+                                        @if($relJobCity)
+                                        <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($relJobCity->city)]) }}" style="color: inherit; text-decoration: none;"><i class="fa fa-map-marker"></i> {{ $relJobCity->city }}</a>
                                         @endif
                                         @if(!empty($relJob->salary_from))
                                         <span><i class="fa fa-money"></i> ₹{{ number_format($relJob->salary_from) }} - ₹{{ number_format($relJob->salary_to) }}</span>
                                         @endif
                                     </div>
                                 </div>
-                                <span class="btn btn-sm btn-primary" style="background: #2563EB; border-color: #2563EB; border-radius: 6px; font-weight: 700; font-size: 12px; white-space: nowrap;">
+                                <a href="{{ route('job.detail', [$relJob->slug]) }}" class="btn btn-sm btn-primary" style="background: #2563EB; border-color: #2563EB; border-radius: 6px; font-weight: 700; font-size: 12px; white-space: nowrap;">
                                     Apply Now
-                                </span>
-                            </a>
+                                </a>
+                            </div>
                             @endforeach
                         </div>
                     </div>
@@ -407,7 +408,7 @@
                     @foreach($recent_blogs as $rBlog)
                     <div style="display: flex; gap: 12px; margin-bottom: 14px; align-items: center;">
                         <div style="width: 58px; height: 44px; border-radius: 6px; overflow: hidden; background: #F1F5F9; flex-shrink: 0;">
-                            <img src="{{ $rBlog->getImageUrl() }}" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+                            <img src="{{ $rBlog->getImageUrl() }}" alt="{{ $rBlog->heading }}" style="width: 100%; height: 100%; object-fit: cover;">
                         </div>
                         <div>
                             <a href="{{ url('/blog/' . $rBlog->slug) }}" style="font-size: 13px; font-weight: 700; color: #0F172A; text-decoration: none; line-height: 1.35; display: block;">

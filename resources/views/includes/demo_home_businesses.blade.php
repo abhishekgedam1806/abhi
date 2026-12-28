@@ -415,7 +415,7 @@ $homeBizCategories = $homeBizCategories ?? \App\BusinessCategory::active()->wher
                         <div class="demo-biz-card-head">
                             <div class="demo-biz-logo">
                                 @if($hBiz->logo)
-                                    <img src="{{ $hBiz->getLogoUrl() }}" alt="{{ $hBiz->name }}" width="48" height="48" loading="lazy">
+                                    <img src="{{ $hBiz->getLogoUrl() }}" alt="{{ $hBiz->name }} logo" width="48" height="48" loading="lazy">
                                 @else
                                     <div class="demo-biz-logo-fallback">
                                         {{ strtoupper(substr($hBiz->name ?? 'B', 0, 1)) }}

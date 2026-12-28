@@ -4,7 +4,7 @@
 @include('includes.header') 
 <!-- Header end --> 
 <!-- Inner Page Title start --> 
-@include('includes.inner_page_title', ['page_title'=>__($page_title)]) 
+@include('includes.inner_page_title', ['page_title'=>__($page_title), 'heading_tag' => 'div']) 
 <!-- Inner Page Title end -->
 <div class="listpgWraper candidate-profile-redesign" style="background: #F8FAFC; padding: 36px 0 60px; min-height: 85vh; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
     <div class="container" style="max-width: 1300px;">  

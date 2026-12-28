@@ -544,10 +544,19 @@
                                                         </a>
                                                     </h5>
                                                     <div style="font-size: 12px; color: #2563EB; font-weight: 600; margin-bottom: 2px;">
-                                                        {{ $mcompany ? $mcompany->name : 'Verified Employer' }}
+                                                        @if($mcompany)
+                                                            <a href="{{ route('company.detail', $mcompany->slug) }}" style="color: #2563EB; text-decoration: none;">{{ $mcompany->name }}</a>
+                                                        @else
+                                                            Employer
+                                                        @endif
                                                     </div>
                                                     <div style="font-size: 11.5px; color: #64748B;">
-                                                        <i class="fa fa-map-marker text-danger"></i> {{ $mjob->getCity('city') ?: 'Nagpur' }}
+                                                        @php $mCity = $mjob->getCity('city'); @endphp
+                                                        @if(!empty($mCity))
+                                                            <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($mCity)]) }}" style="color: #64748B; text-decoration: none;"><i class="fa fa-map-marker text-danger"></i> {{ $mCity }}</a>
+                                                        @else
+                                                            <i class="fa fa-map-marker text-danger"></i> {{ __('Remote / India') }}
+                                                        @endif
                                                     </div>
                                                 </div>
                                             </div>

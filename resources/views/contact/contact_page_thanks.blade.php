@@ -39,7 +39,7 @@
 <!-- Header end -->
 
 <!-- Inner Page Title start -->
-@include('includes.inner_page_title', ['page_title' => __('Message Sent Successfully')])
+@include('includes.inner_page_title', ['page_title' => __('Message Sent Successfully'), 'heading_tag' => 'div'])
 <!-- Inner Page Title end -->
 
 <div class="thanks-wrap">
@@ -69,7 +69,7 @@
                     $rawPhone = preg_replace('/[^0-9]/', '', $siteSetting->site_phone_primary ?? '7038424139');
                     $waPhone = (strlen($rawPhone) == 10) ? '91' . $rawPhone : $rawPhone;
                 @endphp
-                <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20Jobs%20Portal,%20I%20just%20submitted%20a%20support%20request" target="_blank" class="btn btn-success" style="background: #16A34A; border-color: #16A34A; border-radius: 8px; font-weight: 700; padding: 10px 22px;">
+                <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20JobNBiz,%20I%20just%20submitted%20a%20support%20request" target="_blank" class="btn btn-success" style="background: #16A34A; border-color: #16A34A; border-radius: 8px; font-weight: 700; padding: 10px 22px;">
                     <i class="fa fa-whatsapp"></i> Chat on WhatsApp
                 </a>
             </div>

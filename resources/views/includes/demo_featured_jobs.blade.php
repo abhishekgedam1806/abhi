@@ -316,7 +316,7 @@ if ($validFeaturedJobs->count() < 4 && isset($latestJobs)) {
                             <div class="demo-job-top">
                                 <div class="demo-job-logo">
                                     @if($comp && $comp->logo && file_exists(public_path('company_logos/'.$comp->logo)))
-                                        <img src="{{ asset('company_logos/'.$comp->logo) }}" alt="{{ $comp->name }}">
+                                        <img src="{{ asset('company_logos/'.$comp->logo) }}" alt="{{ $comp->name }} logo">
                                     @else
                                         <span>{{ $initial }}</span>
                                     @endif
@@ -337,9 +337,9 @@ if ($validFeaturedJobs->count() < 4 && isset($latestJobs)) {
 
                             <div class="demo-job-meta">
                                 @if(!empty($cityName))
-                                    <span class="demo-meta-pill demo-pill-loc">
+                                    <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($cityName)]) }}" class="demo-meta-pill demo-pill-loc" style="text-decoration: none;">
                                         <i class="fa fa-map-marker"></i> {{ $cityName }}
-                                    </span>
+                                    </a>
                                 @endif
 
                                 @if(!empty($jobType))

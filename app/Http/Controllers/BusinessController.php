@@ -48,13 +48,15 @@ class BusinessController extends Controller
 
         $cityName = isset($cityObj) && $cityObj ? $cityObj->city : ($citySlug ? ucfirst(str_replace('-', ' ', $citySlug)) : null);
 
+        $currentPath = ltrim($request->path(), '/');
+
         // SEO metadata via central SeoHelper
         if ($selectedCategory && $cityName) {
-            $seo = \App\Helpers\SeoHelper::businessCategoryCity($selectedCategory->name, $cityName, $selectedCategory->slug);
+            $seo = \App\Helpers\SeoHelper::businessCategoryCity($selectedCategory->name, $cityName, $selectedCategory->slug, $currentPath);
         } elseif ($cityName) {
-            $seo = \App\Helpers\SeoHelper::businessCity($cityName);
+            $seo = \App\Helpers\SeoHelper::businessCity($cityName, $currentPath);
         } elseif ($selectedCategory) {
-            $seo = \App\Helpers\SeoHelper::businessCategory($selectedCategory->name, $selectedCategory->slug);
+            $seo = \App\Helpers\SeoHelper::businessCategory($selectedCategory->name, $selectedCategory->slug, $currentPath);
         } else {
             $seo = \App\Helpers\SeoHelper::businessListing();
         }

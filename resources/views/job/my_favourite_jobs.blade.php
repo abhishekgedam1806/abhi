@@ -29,7 +29,10 @@
                                         <div class="companyName"><a href="{{route('company.detail', $company->slug)}}" title="{{$company->name}}">{{$company->name}}</a></div>
                                         <div class="location">
                                             <label class="fulltime" title="{{$job->getJobShift('job_shift')}}">{{$job->getJobShift('job_shift')}}</label>
-                                            - <span>{{$job->getCity('city')}}</span></div>
+                                            @if($job->getCity('city'))
+                                            - <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($job->getCity('city'))]) }}">{{$job->getCity('city')}}</a>
+                                            @endif
+                                        </div>
                                     </div>
                                     <div class="clearfix"></div>
                                 </div>

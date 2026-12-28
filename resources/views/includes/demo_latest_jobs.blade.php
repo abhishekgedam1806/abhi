@@ -418,7 +418,7 @@ $remainingJobs = $validLatestJobs->slice($initialLimit, 6);
                                 <div class="demo-lj-logo-box">
                                     <a href="{{ route('job.detail', [$latestJob->slug]) }}" title="{{ $latestJob->title }}">
                                         @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                                            <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}">
+                                            <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo">
                                         @else
                                             <div class="demo-lj-logo-fallback">
                                                 {{ strtoupper(substr($company->name ?? 'J', 0, 1)) }}
@@ -450,9 +450,9 @@ $remainingJobs = $validLatestJobs->slice($initialLimit, 6);
                                 @endif
 
                                 @if(!empty($latestJob->getCity('city')))
-                                    <span class="demo-lj-chip demo-lj-chip-loc">
+                                    <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($latestJob->getCity('city'))]) }}" class="demo-lj-chip demo-lj-chip-loc" style="text-decoration: none;">
                                         <i class="fa fa-map-marker"></i> {{ $latestJob->getCity('city') }}
-                                    </span>
+                                    </a>
                                 @endif
 
                                 @if(!empty($latestJob->salary_from) || !empty($latestJob->salary_to))
@@ -502,7 +502,7 @@ $remainingJobs = $validLatestJobs->slice($initialLimit, 6);
                             <div class="demo-lj-logo-box">
                                 <a href="{{ route('job.detail', [$latestJob->slug]) }}" title="{{ $latestJob->title }}">
                                     @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                                        <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}">
+                                        <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo">
                                     @else
                                         <div class="demo-lj-logo-fallback">
                                             {{ strtoupper(substr($company->name ?? 'J', 0, 1)) }}
@@ -534,9 +534,9 @@ $remainingJobs = $validLatestJobs->slice($initialLimit, 6);
                             @endif
 
                             @if(!empty($latestJob->getCity('city')))
-                                <span class="demo-lj-chip demo-lj-chip-loc">
+                                <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($latestJob->getCity('city'))]) }}" class="demo-lj-chip demo-lj-chip-loc" style="text-decoration: none;">
                                     <i class="fa fa-map-marker"></i> {{ $latestJob->getCity('city') }}
-                                </span>
+                                </a>
                             @endif
 
                             @if(!empty($latestJob->salary_from) || !empty($latestJob->salary_to))

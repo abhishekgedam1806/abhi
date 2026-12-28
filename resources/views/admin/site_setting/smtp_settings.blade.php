@@ -197,7 +197,7 @@
                         <div class="smtp-form-row">
                             <label class="smtp-form-label">MAIL FROM NAME</label>
                             <div class="smtp-form-input-wrap">
-                                <input type="text" name="mail_from_name" class="smtp-input" placeholder="Jobs Portal Support" value="{{ $siteSetting ? $siteSetting->mail_from_name : '' }}">
+                                <input type="text" name="mail_from_name" class="smtp-input" placeholder="JobNBiz Support" value="{{ $siteSetting ? $siteSetting->mail_from_name : '' }}">
                             </div>
                         </div>
 

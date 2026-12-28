@@ -188,7 +188,7 @@
 <!-- Header end -->
 
 <!-- Inner Page Title start -->
-@include('includes.inner_page_title', ['page_title' => __('Help & Contact Support Center')])
+@include('includes.inner_page_title', ['page_title' => __('Help & Contact Support Center'), 'heading_tag' => 'div'])
 <!-- Inner Page Title end -->
 
 <div class="support-center-wrap">
@@ -219,7 +219,7 @@
                     $rawPhone = preg_replace('/[^0-9]/', '', $siteSetting->site_phone_primary ?? '7038424139');
                     $waPhone = (strlen($rawPhone) == 10) ? '91' . $rawPhone : $rawPhone;
                 @endphp
-                <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20Jobs%20Portal%20Support,%20I%20need%20assistance" target="_blank" class="quick-channel-card">
+                <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20JobNBiz%20Support,%20I%20need%20assistance" target="_blank" class="quick-channel-card">
                     <div>
                         <div class="channel-icon-wrap channel-icon-whatsapp"><i class="fa fa-whatsapp"></i></div>
                         <div class="channel-title">WhatsApp Support</div>
@@ -400,7 +400,7 @@
                     <p style="font-size: 13px; color: #166534; line-height: 1.5; margin-bottom: 10px;">
                         For urgent inquiries or fast job vacancy postings, you can directly connect with our support team on WhatsApp.
                     </p>
-                    <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20Jobs%20Portal,%20I%20need%20quick%20support" target="_blank" class="btn btn-sm btn-success" style="background: #03855c; border-color: #03855c; font-weight: 700; border-radius: 6px;">
+                    <a href="https://api.whatsapp.com/send?phone={{ $waPhone }}&text=Hi%20JobNBiz,%20I%20need%20quick%20support" target="_blank" class="btn btn-sm btn-success" style="background: #03855c; border-color: #03855c; font-weight: 700; border-radius: 6px;">
                         <i class="fa fa-whatsapp"></i> Chat with Support
                     </a>
                 </div>

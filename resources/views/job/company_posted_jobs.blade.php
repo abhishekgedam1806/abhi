@@ -543,7 +543,8 @@
                     <div class="jobs-header-row">
                         <div class="jobs-header-title">
                             <h2>{{__('Company Posted Jobs')}}</h2>
-                            <span class="jobs-count-pill">{{ isset($jobs) ? $jobs->total() : 0 }} Jobs</span>
+                            @php $postedJobsTotal = isset($jobs) ? $jobs->total() : 0; @endphp
+                            <span class="jobs-count-pill">{{ $postedJobsTotal }} {{ $postedJobsTotal === 1 ? __('Job') : __('Jobs') }}</span>
                         </div>
                         <a href="{{ route('post.job') }}" class="btn-post-job-action">
                             <i class="fa fa-plus-circle"></i> {{ __('Post New Job') }}
@@ -584,9 +585,9 @@
                                             @endif
 
                                             @if($job->getCity('city'))
-                                            <span class="meta-chip meta-chip-loc">
+                                            <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($job->getCity('city'))]) }}" class="meta-chip meta-chip-loc" style="text-decoration: none;">
                                                 <i class="fa fa-map-marker text-danger"></i> {{$job->getCity('city')}}
-                                            </span>
+                                            </a>
                                             @endif
 
                                             @if(!empty($job->salary_from) || !empty($job->salary_to))

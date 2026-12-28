@@ -88,7 +88,7 @@
                                                 <!-- Company Logo -->
                                                 <div class="app-company-logo" style="width: 62px; height: 62px; min-width: 62px; border-radius: 12px; border: 1.5px solid #E2E8F0; overflow: hidden; background: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
                                                     @if(!empty($company->logo))
-                                                        {{ ImgUploader::print_image("company_logos/$company->logo", 60, 60) }}
+                                                        {{ ImgUploader::print_image("company_logos/$company->logo", 60, 60, '/admin_assets/no-image.png', $company->name . ' logo') }}
                                                     @else
                                                         <div style="width: 100%; height: 100%; background: #EEF2F6; color: #03855c; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
                                                             {{ strtoupper(substr($company->name, 0, 1)) }}
@@ -128,9 +128,9 @@
                                                         @endif
 
                                                         @if(!empty($city))
-                                                            <span style="display: inline-flex; align-items: center; gap: 4px; color: #475569;">
+                                                            <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($city)]) }}" style="display: inline-flex; align-items: center; gap: 4px; color: #475569; text-decoration: none;">
                                                                 <i class="fa fa-map-marker text-danger" style="font-size: 13px;"></i> {{ $city }}
-                                                            </span>
+                                                            </a>
                                                         @endif
                                                     </div>
                                                 </div>

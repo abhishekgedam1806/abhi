@@ -60,6 +60,7 @@ Route::group(['namespace' => 'Admin'], function () {
     Route::post('/blog/create', 'BlogsController@create');
     Route::post('/blog/update', 'BlogsController@update');
     Route::delete('/blog/{blog}', 'BlogsController@destroy');
+    Route::post('/blog/{blog}/delete', 'BlogsController@destroy')->name('admin.blog.delete');
     Route::post('/blog/toggle-status/{id}', 'BlogsController@toggleStatus')->name('admin.blog.toggle');
     Route::post('/blog/ai-suggest-seo', 'BlogsController@aiSuggestSeo')->name('admin.blog.ai.seo');
     Route::get('/blog/remove_blog_feature_image/{blog}', 'BlogsController@remove_blog_feature_image');

@@ -166,7 +166,7 @@ class Business extends Model
         if (strlen($clean) == 10) {
             $clean = '91' . $clean; // Default India prefix
         }
-        $msg = urlencode("Hi, I found {$this->name} on " . config('app.name', 'Jobs Portal') . ". I would like to inquire about your services.");
+        $msg = urlencode("Hi, I found {$this->name} on " . config('app.name', 'JobNBiz') . ". I would like to inquire about your services.");
         return "https://wa.me/{$clean}?text={$msg}";
     }
 

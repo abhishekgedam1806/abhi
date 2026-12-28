@@ -19,7 +19,7 @@
                     Unum postea sit an, iudico invenire expetenda ei sea, atqui fierent sed ut. Ex pri numquam indoctum suavitate, sed id movet mentitum consequat, cum et amet ipsum dolor. Unum postea sit an, iudico invenire expetenda ei sea, atqui fierent sed ut.</p>
             </div>
             <div class="col-md-5">
-                <div class="postimg"><img src="images/about-us-img1.jpg" alt="your alt text" /></div>
+                <div class="postimg"><img src="images/about-us-img1.jpg" alt="Job seekers exploring career opportunities on JobNBiz" /></div>
             </div>
         </div>
     </div>
@@ -60,7 +60,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-5">
-                    <div class="postimg"><img src="images/about-us-img2.jpg" alt="your alt text" /></div>
+                    <div class="postimg"><img src="images/about-us-img2.jpg" alt="Recruiters and hiring professionals using JobNBiz" /></div>
                 </div>
                 <div class="col-md-7">
                     <h2>Our Expertise</h2>

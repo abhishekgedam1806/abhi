@@ -17,8 +17,7 @@
                 </div>
                 
                 <h1 style="font-size: 36px; font-weight: 900; color: #0F172A !important; line-height: 1.22; margin-bottom: 10px; letter-spacing: -0.5px;">
-                    Find & Connect with <br>
-                    <span style="color: #2563EB;">Top Verified Businesses</span>
+                    Find Local Businesses Near You
                 </h1>
                 
                 <p style="color: #475569 !important; font-size: 15px; line-height: 1.55; margin-bottom: 22px; max-width: 540px;">
@@ -75,17 +74,6 @@
                     <h3 style="font-size: 21px; font-weight: 800; color: #FFFFFF !important; margin: 0 0 16px 0; line-height: 1.35;">
                         Grow Your Local Business & Get 100% Free Leads
                     </h3>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
-                        <div style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); padding: 14px 12px; border-radius: 12px;">
-                            <div style="font-size: 24px; font-weight: 800; color: #60A5FA;">10,000+</div>
-                            <div style="font-size: 12px; font-weight: 600; color: #E2E8F0; margin-top: 2px;">Verified Listings</div>
-                        </div>
-                        <div style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); padding: 14px 12px; border-radius: 12px;">
-                            <div style="font-size: 24px; font-weight: 800; color: #34D399;">50,000+</div>
-                            <div style="font-size: 12px; font-weight: 600; color: #E2E8F0; margin-top: 2px;">Monthly Leads</div>
-                        </div>
-                    </div>
 
                     <a href="{{ route('add.business') }}" class="btn" style="width: 100%; height: 48px; background: #03855c; color: #FFFFFF !important; font-weight: 800; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; box-shadow: 0 4px 14px rgba(3, 133, 92, 0.35); font-size: 14.5px;">
                         <i class="fa fa-plus-circle"></i> List Your Business Free
@@ -465,7 +453,7 @@
                         {{-- Logo --}}
                         <div class="biz-card-logo">
                             @if($biz->logo)
-                            <img src="{{ $biz->getLogoUrl() }}" alt="{{ $biz->name }}">
+                            <img src="{{ $biz->getLogoUrl() }}" alt="{{ $biz->name }} logo">
                             @else
                             <i class="fa fa-building-o" style="font-size: 24px; color: #94A3B8;"></i>
                             @endif

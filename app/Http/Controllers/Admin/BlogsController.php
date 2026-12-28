@@ -421,7 +421,7 @@ class BlogsController extends Base
      */
     private function generateFallbackSeo($type, $title, $content, $keyword)
     {
-        $siteName = config('app.name', 'Jobs Portal');
+        $siteName = config('app.name', 'JobNBiz');
         switch ($type) {
             case 'meta_title':
                 $t = !empty($title) ? $title : 'Career Tips & Guide';

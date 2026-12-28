@@ -253,7 +253,7 @@
 
                 <div class="demo-cta-img-wrap">
                     <img src="{{ asset('images/hero-man.png') }}" 
-                         alt="Job Seeker Profile" 
+                         alt="Job seeker creating a profile on JobNBiz" 
                          class="demo-cta-person-img"
                          onerror="this.style.display='none'">
                 </div>
@@ -279,7 +279,7 @@
 
                 <div class="demo-cta-img-wrap">
                     <img src="{{ asset('images/seeker-woman.jpg') }}" 
-                         alt="Hire Talent" 
+                         alt="Employer hiring candidates on JobNBiz" 
                          class="demo-cta-person-img"
                          style="border-radius: 12px; height: 135px; width: 95px; object-fit: cover;"
                          onerror="this.style.display='none'">
@@ -306,7 +306,7 @@
 
                 <div class="demo-cta-img-wrap">
                     <img src="{{ asset('images/store-business.jpg') }}" 
-                         alt="Local Business" 
+                         alt="Local business owner listing services on JobNBiz" 
                          class="demo-cta-person-img"
                          style="border-radius: 12px; height: 135px; width: 95px; object-fit: cover;"
                          onerror="this.style.display='none'">

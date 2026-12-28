@@ -18,7 +18,7 @@
                 <div class="userccount">
                     <div class="row">
                         <div class="col-md-5">
-                            <img src="{{asset('/')}}images/strip-logo.png" alt="" />
+                            <img src="{{asset('/')}}images/strip-logo.png" alt="Stripe payment logo" />
                             <div class="strippckinfo">
                                 <h5>{{__('Invoice Details')}}</h5>
                                 <div class="pkginfo">{{__('Package')}}: <strong>{{ $package->package_title }}</strong></div>

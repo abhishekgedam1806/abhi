@@ -30,7 +30,7 @@ class BlogController extends Controller
             ->paginate(10);
             
         $data['categories'] = Blog_category::get();
-        $data['seo'] = \App\Helpers\SeoHelper::blogListing();
+        $data['seo'] = \App\Helpers\SeoHelper::blogListing(ltrim(request()->path(), '/') ?: 'blog');
         
         return view('blog')->with($data);
     }
@@ -131,6 +131,12 @@ class BlogController extends Controller
 
         $data['blogs'] = $query->paginate(10);
         $data['categories'] = Blog_category::get();
+        $data['seo'] = \App\Helpers\SeoHelper::custom(
+            ($search !== '' ? "{$search} – " : '') . 'Career Tips, Resume & Interview Advice | JobNBiz',
+            'Search career advice, resume tips, and interview guides on JobNBiz.',
+            'career blog search, jobnbiz blog',
+            ltrim($request->path(), '/') ?: 'blog/search'
+        );
 
         return view('blog_search')->with($data);
     }

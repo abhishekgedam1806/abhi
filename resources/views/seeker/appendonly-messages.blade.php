@@ -5,7 +5,7 @@
             <li class="chat-bubble-received tab{{$company->id}}">
                 <div style="width: 34px; height: 34px; border-radius: 10px; overflow: hidden; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                        <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo" style="width: 100%; height: 100%; object-fit: cover;">
                     @else
                         <span style="font-weight: 800; color: #2563EB; font-size: 13px;">{{ strtoupper(substr($company->name ?: 'C', 0, 1)) }}</span>
                     @endif

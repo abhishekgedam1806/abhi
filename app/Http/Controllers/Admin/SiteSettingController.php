@@ -80,8 +80,8 @@ class SiteSettingController extends Controller
         if (!$siteSetting) {
             $siteSetting = new SiteSetting();
             $siteSetting->id = 1272;
-            $siteSetting->site_name = 'JOBS PORTAL';
-            $siteSetting->site_slogan = 'Jobs Portal';
+            $siteSetting->site_name = 'JobNBiz';
+            $siteSetting->site_slogan = 'JobNBiz';
             $siteSetting->site_phone_primary = '1234567890';
             $siteSetting->mail_from_address = 'admin@jobnbiz.com';
             $siteSetting->mail_from_name = 'JobNBiz';
@@ -152,7 +152,7 @@ class SiteSettingController extends Controller
         if (!$siteSetting) {
             $siteSetting = new SiteSetting();
             $siteSetting->id = 1272;
-            $siteSetting->site_name = 'JOBS PORTAL';
+            $siteSetting->site_name = 'JobNBiz';
             $siteSetting->save();
         }
 
@@ -549,7 +549,7 @@ class SiteSettingController extends Controller
 
         $testEmail = $request->input('test_email');
         $siteSetting = SiteSetting::first();
-        $siteName = $siteSetting ? $siteSetting->site_name : config('app.name', 'Jobs Portal');
+        $siteName = $siteSetting ? $siteSetting->site_name : config('app.name', 'JobNBiz');
 
         try {
             if ($siteSetting && $siteSetting->mail_driver === 'smtp') {

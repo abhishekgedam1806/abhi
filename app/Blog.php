@@ -54,7 +54,7 @@ class Blog extends Model
     {
         $logo = (string)$this->image;
         $logo = (!empty($logo)) ? $logo : 'no-no-image.gif';
-        return \ImgUploader::print_image("uploads/blogs/$logo", $width, $height, '/admin_assets/no-image.png', $this->image);
+        return \ImgUploader::print_image("uploads/blogs/$logo", $width, $height, '/admin_assets/no-image.png', $this->heading);
     }
 
     /**
@@ -123,7 +123,7 @@ class Blog extends Model
         if (!empty($this->canonical_url)) {
             return $this->canonical_url;
         }
-        return url('/blog/' . $this->slug);
+        return \App\Helpers\SeoHelper::canonical('blog/' . $this->slug);
     }
 
     /**

@@ -4,7 +4,7 @@
 @include('includes.header') 
 <!-- Header end --> 
 <!-- Inner Page Title start --> 
-@include('includes.inner_page_title', ['page_title'=>__('My Messages')])
+@include('includes.inner_page_title', ['page_title'=>__('My Messages'), 'heading_tag' => 'div'])
 
 @push('styles')
 <style type="text/css">
@@ -228,7 +228,7 @@
                                             <a href="javascript:;" class="chat-conversation-link" data-gift="{{ $company->id }}" id="company_id_{{ $company->id }}" onclick="show_messages({{ $company->id }})">
                                                 <div class="chat-avatar-box">
                                                     @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                                                        <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}">
+                                                        <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo">
                                                     @else
                                                         <span style="font-weight: 800; color: #2563EB; font-size: 15px;">{{ strtoupper(substr($company->name ?: 'C', 0, 1)) }}</span>
                                                     @endif

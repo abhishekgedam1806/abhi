@@ -282,7 +282,7 @@ if ($activeCompanies->count() < 8) {
                         <div>
                             <div class="comp-card-logo-wrap">
                                 @if($c->logo && file_exists(public_path('company_logos/'.$c->logo)))
-                                    <img src="{{ asset('company_logos/'.$c->logo) }}" alt="{{ $c->name }}">
+                                    <img src="{{ asset('company_logos/'.$c->logo) }}" alt="{{ $c->name }} logo">
                                 @else
                                     <span>{{ $compInitial }}</span>
                                 @endif

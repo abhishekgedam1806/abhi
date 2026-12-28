@@ -241,8 +241,8 @@
                      All font, size, position and design are unchanged.
                      Admin can override via hero_title_line1 / hero_title_line2 site settings. --}}
                 <h1 class="apna-hero-title">
-                    {{ $siteSetting->hero_title_line1 ?: 'Find Latest Jobs in India' }}<br class="d-none d-md-inline"> 
-                    <span class="apna-hero-highlight">{{ $siteSetting->hero_title_line2 ?: 'Fresher, IT & Work From Home Jobs' }}</span>
+                    {{ $siteSetting->hero_title_line1 ?: 'Latest Jobs in India' }}<br class="d-none d-md-inline"> 
+                    <span class="apna-hero-highlight">{{ $siteSetting->hero_title_line2 ?: 'for Freshers and Professionals' }}</span>
                 </h1>
                 <p class="apna-hero-sub">
                     {{ $siteSetting->hero_subtitle ?: 'Search top jobs, connect with trusted employers and discover local businesses near you.' }}
@@ -268,14 +268,14 @@
                 <div class="hero-img-wrap" style="width:100%;">
                     @if(!empty($siteSetting->hero_image) && file_exists(public_path('sitesetting_images/'.$siteSetting->hero_image)))
                         <img src="{{ asset('sitesetting_images/'.$siteSetting->hero_image) }}"
-                             alt="{{ $siteSetting->site_name ?? 'Jobs Portal' }}"
+                             alt="Job seeker searching for jobs in India on JobNBiz"
                              class="hero-man-img"
                              style="max-height: 400px; width: auto; object-fit: contain;"
                              fetchpriority="high"
                              decoding="async" />
                     @else
                         <img src="{{ asset('images/hero-man.png') }}"
-                             alt="{{ $siteSetting->site_name ?? 'Jobs Portal' }}"
+                             alt="Job seeker searching for jobs in India on JobNBiz"
                              class="hero-man-img"
                              width="450"
                              height="380"

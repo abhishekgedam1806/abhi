@@ -4,7 +4,7 @@
 @include('includes.header') 
 <!-- Header end --> 
 <!-- Inner Page Title start --> 
-@include('includes.inner_page_title', ['page_title'=>__('All Companies')]) 
+@include('includes.inner_page_title', ['page_title'=>__('Companies Hiring in India')]) 
 <!-- Inner Page Title end -->
 
 <div class="pageSearch">

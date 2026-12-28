@@ -18,7 +18,7 @@ class LanguageSeoService
      */
     public function getLocalizedTitle(string $keyword, ?string $cityName = null, string $locale = 'en', ?string $siteName = null): string
     {
-        $siteName = $siteName ?: config('app.name', 'Job Portal');
+        $siteName = $siteName ?: config('app.name', 'JobNBiz');
         $keyword = trim($keyword);
         $cityName = $cityName ? trim($cityName) : '';
 
@@ -95,7 +95,7 @@ class LanguageSeoService
      */
     public function getLocalizedMetaDescription(string $keyword, ?string $cityName = null, string $locale = 'en', ?string $siteName = null): string
     {
-        $siteName = $siteName ?: config('app.name', 'Job Portal');
+        $siteName = $siteName ?: config('app.name', 'JobNBiz');
         $cityName = $cityName ? trim($cityName) : 'top locations';
 
         switch ($locale) {
@@ -114,7 +114,7 @@ class LanguageSeoService
             case 'bn':
                 return "{$cityName} এ সর্বশেষ {$keyword} চাকরি খুঁজুন এবং সরাসরি অনলাইনে আবেদন করুন। {$siteName} এর সাথে থাকুন।";
             default:
-                return "Find and apply to the latest {$keyword} jobs in {$cityName}. Explore verified employers, competitive salaries, and apply online on {$siteName}.";
+                return "Find and apply to the latest {$keyword} jobs in {$cityName}. Explore employers, competitive salaries, and apply online on {$siteName}.";
         }
     }
 

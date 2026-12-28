@@ -50,7 +50,7 @@
             <!-- Logo Preview Squircle -->
             <div id="companyLogoPreviewBox" style="width: 72px; height: 72px; border-radius: 14px; overflow: hidden; border: 2px solid #CBD5E1; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(15,23,42,0.05); flex-shrink: 0;">
                 @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                    <img id="companyLogoImg" src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img id="companyLogoImg" src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo" style="width: 100%; height: 100%; object-fit: cover;">
                 @else
                     <div id="companyLogoInitial" style="width: 100%; height: 100%; background: #EFF6FF; color: #2563EB; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center;">
                         {{ strtoupper(substr($company->name ?: 'C', 0, 1)) }}
@@ -504,7 +504,7 @@
             reader.onload = function (e) {
                 var previewBox = document.getElementById('companyLogoPreviewBox');
                 if (previewBox) {
-                    previewBox.innerHTML = '<img id="companyLogoImg" src="' + e.target.result + '" alt="Company Logo" style="width: 100%; height: 100%; object-fit: cover;">';
+                    previewBox.innerHTML = '<img id="companyLogoImg" src="' + e.target.result + '" alt="{{ addslashes($company->name) }} logo" style="width: 100%; height: 100%; object-fit: cover;">';
                 }
 
                 var badge = document.getElementById('logoFileNameBadge');

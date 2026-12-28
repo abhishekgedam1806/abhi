@@ -914,8 +914,9 @@ if (!empty(Request::get('search'))) {
                                     <div style="font-size: 12px; font-weight: 700; color: #34D399; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
                                         <i class="fa fa-map-marker"></i> City Job Hub
                                     </div>
+                                    @php $cityJobsTotal = (int) $jobs->total(); @endphp
                                     <h1 style="font-size: 24px; font-weight: 800; color: #FFFFFF; margin: 0 0 6px 0;">
-                                        Jobs in {{ $activeCityName }} <span style="font-size: 15px; font-weight: 600; color: #94A3B8; margin-left: 8px;">({{ $jobs->total() }} Open Vacancies)</span>
+                                        Jobs in {{ $activeCityName }}@if($cityJobsTotal > 0) <span style="font-size: 15px; font-weight: 600; color: #94A3B8; margin-left: 8px;">({{ $cityJobsTotal }} {{ $cityJobsTotal === 1 ? 'Opening' : 'Openings' }})</span>@endif
                                     </h1>
                                     <p style="font-size: 13.5px; color: #CBD5E1; margin: 0;">
                                         Apply to verified full-time, part-time & fresher job openings across {{ $activeCityName }} with direct employer contact.
@@ -945,9 +946,10 @@ if (!empty(Request::get('search'))) {
                             $firstFa = App\FunctionalArea::where('functional_area_id', ((array)Request::get('functional_area_id'))[0])->lang()->first();
                             if ($firstFa) $h1Label = $firstFa->functional_area . ' Jobs in India';
                         }
+                        $jobsTotalCount = (int) $jobs->total();
                     @endphp
                     <h1 class="apna-main-heading">
-                        {{ $h1Label }} <span class="apna-verified-badge">— {{ $jobs->total() }} Verified Vacancies</span>
+                        {{ $h1Label }}@if($jobsTotalCount > 0) <span class="apna-verified-badge">({{ $jobsTotalCount }} {{ $jobsTotalCount === 1 ? 'Opening' : 'Openings' }})</span>@endif
                     </h1>
                 @endif
             </div>
@@ -1200,36 +1202,48 @@ if (!empty(Request::get('search'))) {
                                 }
                             @endphp
                             @if(isset($company))
-                                <a href="{{ route('job.detail', [$job->slug]) }}" class="apna-job-card">
+                                @php $jobCityName = $job->getCity('city'); @endphp
+                                <div class="apna-job-card" onclick="if (!event.target.closest('a')) window.location='{{ route('job.detail', [$job->slug]) }}';" style="cursor: pointer;">
                                     {{-- Top Row --}}
                                     <div class="apna-job-top-row">
                                         <div class="apna-comp-logo-box">
                                             @if(!empty($company->logo))
-                                                <img src="{{ asset('company_logos/'.$company->logo) }}" alt="{{ $company->name }}" width="48" height="48" loading="lazy" decoding="async">
+                                                <a href="{{ route('company.detail', $company->slug) }}" title="{{ $company->name }}">
+                                                    <img src="{{ asset('company_logos/'.$company->logo) }}" alt="{{ $company->name }} logo" width="48" height="48" loading="lazy" decoding="async">
+                                                </a>
                                             @else
-                                                <span class="placeholder-icon"><i class="fa fa-building-o"></i></span>
+                                                <a href="{{ route('company.detail', $company->slug) }}" class="placeholder-icon" title="{{ $company->name }}"><i class="fa fa-building-o"></i></a>
                                             @endif
                                         </div>
                                         <div class="apna-job-title-area">
                                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                                                <h2 class="apna-job-title">{{ $job->title }}</h2>
+                                                <h2 class="apna-job-title">
+                                                    <a href="{{ route('job.detail', [$job->slug]) }}" style="color: inherit; text-decoration: none;">{{ $job->title }}</a>
+                                                </h2>
                                                 @if(!empty($job->relevance_score) && (int)$job->relevance_score >= 60)
                                                     <span style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #03855c; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 12px; white-space: nowrap; flex-shrink: 0;">
                                                         {{ $job->relevance_score }}% Match
                                                     </span>
                                                 @endif
                                             </div>
-                                            <div class="apna-job-company">{{ $company->name }}</div>
+                                            <div class="apna-job-company">
+                                                <a href="{{ route('company.detail', $company->slug) }}" style="color: inherit; text-decoration: none;">{{ $company->name }}</a>
+                                            </div>
                                         </div>
-                                        <div class="apna-card-chevron">
+                                        <a href="{{ route('job.detail', [$job->slug]) }}" class="apna-card-chevron" aria-label="{{ $job->title }}">
                                             <i class="fa fa-angle-right"></i>
-                                        </div>
+                                        </a>
                                     </div>
 
                                     {{-- Meta Row: Location & Salary --}}
                                     <div class="apna-job-meta-line">
                                         <span class="apna-meta-loc">
-                                            <i class="fa fa-map-marker text-danger"></i> {{ $locationText }}
+                                            <i class="fa fa-map-marker text-danger"></i>
+                                            @if(!empty($jobCityName))
+                                                <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($jobCityName)]) }}" style="color: inherit; text-decoration: none;">{{ $locationText }}</a>
+                                            @else
+                                                {{ $locationText }}
+                                            @endif
                                         </span>
                                         <span class="apna-meta-sal">
                                             <i class="fa fa-inr"></i>
@@ -1294,14 +1308,14 @@ if (!empty(Request::get('search'))) {
                                             <i class="fa fa-check-circle"></i> Verified
                                         </span>
                                     </div>
-                                </a>
+                                </div>
                             @endif
                         @endforeach
 
                         {{-- Pagination Bar --}}
                         <div class="apna-pagination-wrap">
                             <div class="apna-pagi-info">
-                                Showing {{ $jobs->firstItem() }} - {{ $jobs->lastItem() }} of {{ $jobs->total() }} Jobs
+                                Showing {{ $jobs->firstItem() }} - {{ $jobs->lastItem() }} of {{ $jobs->total() }} {{ $jobs->total() === 1 ? 'Job' : 'Jobs' }}
                             </div>
                             <div class="apna-pagi-links">
                                 {{ $jobs->appends(request()->query())->links('pagination::bootstrap-4') }}

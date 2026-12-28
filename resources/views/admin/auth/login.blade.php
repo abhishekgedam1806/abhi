@@ -139,7 +139,7 @@
         <!-- Back to Website Link -->
         <div class="admin-back-wrap">
             <a href="{{ url('/') }}" class="admin-back-link">
-                <i class="fa fa-angle-left"></i> Return to Job Portal
+                <i class="fa fa-angle-left"></i> Return to JobNBiz
             </a>
         </div>
     </form>

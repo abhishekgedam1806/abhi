@@ -3,7 +3,7 @@
     <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 38px; height: 38px; border-radius: 10px; overflow: hidden; border: 1.5px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center;">
             @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo" style="width: 100%; height: 100%; object-fit: cover;">
             @else
                 <span style="font-weight: 800; color: #2563EB; font-size: 15px;">{{ strtoupper(substr($company->name ?: 'C', 0, 1)) }}</span>
             @endif
@@ -29,7 +29,7 @@
                 <li class="chat-bubble-received tab{{$company->id}}">
                     <div style="width: 32px; height: 32px; border-radius: 8px; overflow: hidden; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                         @if(!empty($company->logo) && file_exists(public_path('company_logos/' . $company->logo)))
-                            <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            <img src="{{ asset('company_logos/' . $company->logo) }}" alt="{{ $company->name }} logo" style="width: 100%; height: 100%; object-fit: cover;">
                         @else
                             <span style="font-weight: 800; color: #2563EB; font-size: 12px;">{{ strtoupper(substr($company->name ?: 'C', 0, 1)) }}</span>
                         @endif

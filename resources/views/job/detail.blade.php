@@ -5,7 +5,7 @@
 <!-- Header end --> 
 
 <!-- Inner Page Title start --> 
-@include('includes.inner_page_title', ['page_title'=>__('Job Detail')]) 
+@include('includes.inner_page_title', ['page_title'=>__('Job Detail'), 'heading_tag' => 'div']) 
 <!-- Inner Page Title end -->
 
 @include('flash::message')
@@ -61,7 +61,8 @@ $company = $job->getCompany();
                             </div>
 
                             <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; color: #64748B; flex-wrap: wrap;">
-                                <span><i class="fa fa-map-marker text-danger"></i> {{ $job->is_freelance ? __('Freelance / Remote') : (!empty($job->area_name) ? $job->area_name . ', ' : '') . ($job->getLocation() ?: __('Location Not Specified')) }}</span>
+                                @php $jobCityName = $job->getCity('city'); @endphp
+                                <span><i class="fa fa-map-marker text-danger"></i> @if($job->is_freelance){{ __('Freelance / Remote') }}@elseif(!empty($jobCityName)){!! !empty($job->area_name) ? e($job->area_name) . ', ' : '' !!}<a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($jobCityName)]) }}" style="color: #2563EB; text-decoration: none; font-weight: 600;">{{ $jobCityName }}</a>{{ $job->getState('state') ? ', ' . $job->getState('state') : '' }}{{ $job->getCountry('country') ? ', ' . $job->getCountry('country') : '' }}@else{{ $job->getLocation() ?: __('Location Not Specified') }}@endif</span>
                                 <span><i class="fa fa-calendar-check-o text-primary"></i> <strong>{{ __('Posted:') }}</strong> {{ $job->created_at ? $job->created_at->format('d M Y, h:i A') . ' (' . $job->created_at->diffForHumans() . ')' : __('Recently') }}</span>
                                 @if($job->expiry_date)
                                     <span><i class="fa fa-hourglass-end text-danger"></i> <strong>{{ __('Expires:') }}</strong> {{ $job->expiry_date->format('d M Y') }}</span>
@@ -470,10 +471,15 @@ $company = $job->getCompany();
                                             </a>
                                         </h5>
                                         <div style="font-size: 12px; color: #2563EB; font-weight: 600; margin-bottom: 4px;">
-                                            {{ $relCompany->name }}
+                                            <a href="{{ route('company.detail', $relCompany->slug) }}" style="color: #2563EB; text-decoration: none;">{{ $relCompany->name }}</a>
                                         </div>
                                         <div style="font-size: 11.5px; color: #64748B; display: flex; justify-content: space-between;">
-                                            <span><i class="fa fa-map-marker text-danger"></i> {{ $relJob->getCity('city') ?: 'Nagpur' }}</span>
+                                            @php $relCity = $relJob->getCity('city'); @endphp
+                                            @if(!empty($relCity))
+                                                <a href="{{ route('jobs.city', ['city_slug' => \Illuminate\Support\Str::slug($relCity)]) }}" style="color: #64748B; text-decoration: none;"><i class="fa fa-map-marker text-danger"></i> {{ $relCity }}</a>
+                                            @else
+                                                <span><i class="fa fa-map-marker text-danger"></i> {{ __('Remote / India') }}</span>
+                                            @endif
                                             <span style="color: #03855c; font-weight: 700;">{{ $relJob->getJobType('job_type') ?: 'Full Time' }}</span>
                                         </div>
                                     </div>
