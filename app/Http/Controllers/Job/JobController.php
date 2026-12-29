@@ -438,16 +438,7 @@ class JobController extends Controller
             flash(__('Your account is inactive contact site admin to activate it'))->error();
             return \Redirect::route('job.detail', $job_slug);
         }
-        
-        if ((bool) config('jobseeker.is_jobseeker_package_active')) {
-            if (
-                    ($user->jobs_quota <= $user->availed_jobs_quota) ||
-                    ($user->package_end_date && $user->package_end_date->lt(Carbon::now()))
-            ) {
-                flash(__('Your daily job application quota has been reached. Please upgrade your plan for higher or unlimited applications.'))->error();
-                return \Redirect::route('pricing', ['tab' => 'candidates']);
-            }
-        }
+
         if ($user->isAppliedOnJob($job->id)) {
             flash(__('You have already applied for this job'))->success();
             return \Redirect::route('job.detail', $job_slug);
@@ -500,11 +491,6 @@ class JobController extends Controller
             );
         }
 
-        /*         * ******************************* */
-        if ((bool) config('jobseeker.is_jobseeker_package_active')) {
-            $user->availed_jobs_quota = $user->availed_jobs_quota + 1;
-            $user->update();
-        }
         /*         * ******************************* */
         event(new JobApplied($job, $jobApply));
 

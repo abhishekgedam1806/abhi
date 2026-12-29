@@ -160,8 +160,8 @@ class SeoHelper
     {
         return self::build(
             'Pricing Plans & Job Posting Packages | JobNBiz India',
-            'Affordable job posting packages for recruiters and employers in India. Post jobs, access candidate resumes, and hire talent fast on JobNBiz.',
-            'job posting plans, recruiter packages, hire talent india, post a job price, resume database access',
+            '100% free forever for students and job seekers on JobNBiz India, with affordable job posting packages for recruiters, employers, and local businesses.',
+            'free job seeker plan, student jobs india, job posting plans, recruiter packages, hire talent india',
             'pricing'
         );
     }

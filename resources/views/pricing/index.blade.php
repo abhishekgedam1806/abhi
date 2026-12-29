@@ -153,7 +153,7 @@
         <div style="text-align: center;">
             <div class="pricing-nav-toggle">
                 <button type="button" class="pricing-tab-btn {{ $activeTab === 'candidates' ? 'active' : '' }}" onclick="switchPricingTab('candidates')">
-                    <i class="fa fa-user"></i> <span>{{ __('For Job Seekers') }}</span>
+                    <i class="fa fa-graduation-cap"></i> <span>{{ __('For Students & Job Seekers') }}</span>
                 </button>
                 <button type="button" class="pricing-tab-btn {{ $activeTab === 'employers' ? 'active' : '' }}" onclick="switchPricingTab('employers')">
                     <i class="fa fa-building-o"></i> <span>{{ __('For Employers & Recruiters') }}</span>
@@ -165,92 +165,40 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- TAB 1: CANDIDATE PLANS                    -->
+        <!-- TAB 1: STUDENTS & CANDIDATE PLANS (FREE)  -->
         <!-- ========================================== -->
         <div id="pricing_tab_candidates" class="pricing-tab-content" style="display: {{ $activeTab === 'candidates' ? 'block' : 'none' }};">
-            <div class="row">
-                <!-- 1. Free Tier -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="pricing-card">
-                        <div style="margin-bottom: 18px;">
-                            <span style="font-size: 12px; font-weight: 800; color: #475569; background: #F1F5F9; padding: 3px 10px; border-radius: 6px; text-transform: uppercase;">{{ __('Standard Profile') }}</span>
-                            <h3 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 8px 0 4px 0;">FREE</h3>
-                            <p style="font-size: 13px; color: #64748B; margin: 0;">{{ __('Start searching and applying for verified jobs') }}</p>
+            <div class="row justify-content-center">
+                <div class="col-lg-6 col-md-8 mx-auto mb-4">
+                    <div class="pricing-card featured-card" style="border-color: #03855c;">
+                        <div class="featured-badge-pill" style="background: #03855c;">{{ __('100% Free Forever') }}</div>
+                        <div style="margin-bottom: 18px; text-align: center;">
+                            <span style="font-size: 12px; font-weight: 800; color: #065F46; background: #ECFDF5; padding: 4px 12px; border-radius: 6px; text-transform: uppercase;">{{ __('Students, Freshers & Job Seekers') }}</span>
+                            <h3 style="font-size: 24px; font-weight: 900; color: #0F172A; margin: 10px 0 4px 0;">FREE FOR ALL CANDIDATES</h3>
+                            <p style="font-size: 13.5px; color: #64748B; margin: 0;">{{ __('Every job search, resume, and application tool is completely free — no hidden charges.') }}</p>
                         </div>
-                        <div style="display: flex; align-items: baseline; gap: 4px; padding-bottom: 18px; border-bottom: 1px solid #F1F5F9;">
-                            <span style="font-size: 36px; font-weight: 900; color: #0F172A;">₹0</span>
-                            <span style="font-size: 13px; color: #64748B; font-weight: 600;">/ {{ __('forever free') }}</span>
-                        </div>
-                        <ul class="pricing-feature-list">
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><strong>10 Applications / day</strong></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Standard Job Search & Filters</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Basic AI Job Recommendations</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Standard Recruiter Search Ranking</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Instant In-App Chat Messaging</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-times-circle"></i> <span style="color: #94A3B8;">Direct Recruiter Contact Request</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-times-circle"></i> <span style="color: #94A3B8;">AI Skill Gap Analysis</span></li>
-                        </ul>
-                        @php $seekerFreePkg = $seekerPackages->where('package_price', 0)->first(); @endphp
-                        <a href="{{ $seekerFreePkg ? route('payment.checkout', $seekerFreePkg->id) : route('register') }}" style="display: block; width: 100%; text-align: center; background: #F1F5F9; color: #334155; font-size: 14px; font-weight: 700; padding: 12px; border-radius: 12px; text-decoration: none; transition: all 0.15s ease;">
-                            {{ __('Get Started Free') }}
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 2. Plus Tier -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="pricing-card featured-card">
-                        <div class="featured-badge-pill">{{ __('Most Popular') }}</div>
-                        <div style="margin-bottom: 18px;">
-                            <span style="font-size: 12px; font-weight: 800; color: #2563EB; background: #EFF6FF; padding: 3px 10px; border-radius: 6px; text-transform: uppercase;">{{ __('Enhanced Profile') }}</span>
-                            <h3 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 8px 0 4px 0;">PLUS</h3>
-                            <p style="font-size: 13px; color: #64748B; margin: 0;">{{ __('Get higher recruiter visibility & smart matching') }}</p>
-                        </div>
-                        <div style="display: flex; align-items: baseline; gap: 4px; padding-bottom: 18px; border-bottom: 1px solid #F1F5F9;">
-                            <span style="font-size: 36px; font-weight: 900; color: #2563EB;">₹299</span>
-                            <span style="font-size: 13px; color: #64748B; font-weight: 600;">/ {{ __('month') }}</span>
+                        <div style="display: flex; align-items: baseline; justify-content: center; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid #F1F5F9;">
+                            <span style="font-size: 40px; font-weight: 900; color: #03855c;">₹0</span>
+                            <span style="font-size: 13.5px; color: #475569; font-weight: 700;">/ {{ __('100% free forever for students & job seekers') }}</span>
                         </div>
                         <ul class="pricing-feature-list">
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><strong>20 Applications / day</strong></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><strong>Boosted Profile Visibility</strong></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>"Why This Job Matches" Insights</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Instant Priority Job Alerts</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-clock-o text-warning"></i> <span style="color: #475569;">Smart Match Radar <span style="background: #FEF3C7; color: #B45309; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">{{ __('Upcoming') }}</span></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-clock-o text-warning"></i> <span style="color: #475569;">Skill Gap Analysis Checklist <span style="background: #FEF3C7; color: #B45309; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">{{ __('Upcoming') }}</span></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><i class="fa fa-lock" style="color: #64748B; font-size: 12px; margin-right: 2px;"></i> Recruiter Contact Requests (Consent Unlocked)</span></li>
+                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><strong>Unlimited Job Applications</strong> across India</span></li>
+                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><strong>Free Profile & Resume Builder / CV Upload</strong></span></li>
+                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Full Job Search by Role, City, Fresher & Skills</span></li>
+                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>AI Job Recommendations & Match Insights</span></li>
+                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Priority Job Alerts & Saved Jobs Dashboard</span></li>
+                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Direct In-App Recruiter Chat & Interview Invites</span></li>
+                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>100% Consent-First Phone, Email & WhatsApp Privacy</span></li>
                         </ul>
-                        @php $seekerPlusPkg = $seekerPackages->where('package_title', 'PLUS')->first(); @endphp
-                        <a href="{{ $seekerPlusPkg ? route('payment.checkout', $seekerPlusPkg->id) : route('register') }}" style="display: block; width: 100%; text-align: center; background: #2563EB; color: #FFFFFF; font-size: 14px; font-weight: 800; padding: 12px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 14px rgba(37,99,235,0.3); transition: all 0.15s ease;">
-                            {{ __('Upgrade to Plus') }}
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 3. Pro Tier -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="pricing-card">
-                        <div style="margin-bottom: 18px;">
-                            <span style="font-size: 12px; font-weight: 800; color: #7C3AED; background: #F3E8FF; padding: 3px 10px; border-radius: 6px; text-transform: uppercase;">{{ __('Premium Profile') }}</span>
-                            <h3 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 8px 0 4px 0;">PRO</h3>
-                            <p style="font-size: 13px; color: #64748B; margin: 0;">{{ __('Top candidate rank & AI-powered career growth') }}</p>
-                        </div>
-                        <div style="display: flex; align-items: baseline; gap: 4px; padding-bottom: 18px; border-bottom: 1px solid #F1F5F9;">
-                            <span style="font-size: 36px; font-weight: 900; color: #0F172A;">₹699</span>
-                            <span style="font-size: 13px; color: #64748B; font-weight: 600;">/ {{ __('month') }}</span>
-                        </div>
-                        <ul class="pricing-feature-list">
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><strong>Unlimited Applications</strong></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span><i class="fa fa-star" style="color: #F59E0B; font-size: 12px; margin-right: 2px;"></i> <strong>Featured Candidate Badge</strong></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Top-Tier Recruiter Search Placement</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Instant Priority Job Alerts</span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-clock-o text-warning"></i> <span style="color: #475569;">AI-Powered Resume Optimization <span style="background: #FEF3C7; color: #B45309; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">{{ __('Upcoming') }}</span></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-clock-o text-warning"></i> <span style="color: #475569;">AI Skill Gap & Salary Analytics <span style="background: #FEF3C7; color: #B45309; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px;">{{ __('Upcoming') }}</span></span></li>
-                            <li class="pricing-feature-item"><i class="fa fa-check-circle"></i> <span>Priority 24/7 Dedicated Support</span></li>
-                        </ul>
-                        @php $seekerProPkg = $seekerPackages->where('package_title', 'PRO')->first(); @endphp
-                        <a href="{{ $seekerProPkg ? route('payment.checkout', $seekerProPkg->id) : route('register') }}" style="display: block; width: 100%; text-align: center; background: #0F172A; color: #FFFFFF; font-size: 14px; font-weight: 800; padding: 12px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 14px rgba(15,23,42,0.25); transition: all 0.15s ease;">
-                            {{ __('Upgrade to Pro') }}
-                        </a>
+                        @if(Auth::check())
+                            <a href="{{ route('job.list') }}" style="display: block; width: 100%; text-align: center; background: #03855c; color: #FFFFFF; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 14px rgba(3,133,92,0.28); transition: all 0.15s ease;">
+                                {{ __('Browse Latest Jobs Free') }} &rarr;
+                            </a>
+                        @else
+                            <a href="{{ route('register') }}" style="display: block; width: 100%; text-align: center; background: #03855c; color: #FFFFFF; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 14px rgba(3,133,92,0.28); transition: all 0.15s ease;">
+                                {{ __('Create Free Student / Candidate Account') }} &rarr;
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -422,7 +370,7 @@
                         </h3>
                     </div>
                     <p style="font-size: 14px; color: #94A3B8; margin: 0; line-height: 1.6;">
-                        {{ __('No employer or candidate gets another user\'s private Phone number, Email address, or WhatsApp number without explicit mutual consent. The paid plan unlocks the ability to send contact requests, but payment itself never bypasses permission.') }}
+                        {{ __('No employer or candidate gets another user\'s private Phone number, Email address, or WhatsApp number without explicit mutual consent. Student and candidate features are 100% free forever, while employer plans only unlock sending contact requests—payment itself never bypasses permission.') }}
                     </p>
                 </div>
                 <div class="col-lg-4 text-right" style="margin-top: 14px;">

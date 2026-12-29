@@ -249,12 +249,6 @@
                     @endif
                 </li>
                 <li>
-                    <a href="{{ route('pricing', ['tab' => 'candidates']) }}" class="sidebar-nav-link" style="color: #2563EB; font-weight: 700;">
-                        <i class="fa fa-arrow-circle-up" style="color: #2563EB;"></i>
-                        <span>{{__('Upgrade Membership')}}</span>
-                    </a>
-                </li>
-                <li>
                     <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="sidebar-nav-link-logout">
                         <i class="fa fa-sign-out"></i>
                         <span>{{__('Logout')}}</span>

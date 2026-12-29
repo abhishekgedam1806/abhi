@@ -11,26 +11,14 @@
                     <li class="plan-name">{{$package->package_title}}</li>
                     <li>
                         <div class="main-plan">
-                            <div class="plan-price1-1">$</div>
-                            <div class="plan-price1-2">{{$package->package_price}}</div>
+                            <div class="plan-price1-1">₹</div>
+                            <div class="plan-price1-2">0</div>
                             <div class="clearfix"></div>
                         </div>
                     </li>
                     <li class="plan-pages">{{__('Can apply on jobs')}} : {{$package->package_num_listings}}</li>
                     <li class="plan-pages">{{__('Package Duration')}} : {{$package->package_num_days}} Days</li>
-                    @if((bool)($siteSetting->is_razorpay_active ?? 1))
-                    <li class="order" style="margin-bottom: 6px;">
-                        <a href="{{route('payment.checkout', $package->id)}}" style="background: #2563EB; color: #FFFFFF; font-weight: 700; border-radius: 6px; padding: 10px 14px; display: block; text-align: center; text-decoration: none;">
-                            <i class="fa fa-bolt" aria-hidden="true"></i> {{__('Upgrade with Razorpay / UPI')}}
-                        </a>
-                    </li>
-                    @endif
-                    @if((bool)$siteSetting->is_paypal_active)
-                    <li class="order paypal"><a href="{{route('order.upgrade.package', $package->id)}}"><i class="fa fa-cc-paypal" aria-hidden="true"></i> {{__('pay with paypal')}}</a></li>
-                    @endif
-                    @if((bool)$siteSetting->is_stripe_active)
-                    <li class="order payu"><a href="{{route('stripe.order.form', [$package->id, 'upgrade'])}}">{{__('pay with stripe')}}</a></li>
-                    @endif
+                    <li class="order paypal"><a href="{{route('order.free.package', $package->id)}}">{{__('Activate Free Package')}}</a></li>
                 </ul>
             </div>
             @endforeach

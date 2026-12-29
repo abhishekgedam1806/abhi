@@ -12,6 +12,7 @@ use App\PaymentRefund;
 use App\Services\Payment\Contracts\PaymentGatewayInterface;
 use App\Services\Payment\Gateways\RazorpayGateway;
 use App\Services\Payment\Gateways\PhonePeGateway;
+use App\Traits\BusinessPackageTrait;
 use App\Traits\CompanyPackageTrait;
 use App\Traits\JobSeekerPackageTrait;
 use Carbon\Carbon;
@@ -21,6 +22,7 @@ use Exception;
 
 class PaymentService
 {
+    use BusinessPackageTrait;
     use CompanyPackageTrait;
     use JobSeekerPackageTrait;
 
@@ -61,17 +63,18 @@ class PaymentService
         $package = Package::findOrFail($packageId);
 
         // Server-side calculated pricing
-        $basePrice = floatval($package->package_price);
-        $discountAmount = 0.00;
-        $taxAmount = 0.00; // Tax/GST can be configured modularly
-        $totalAmount = max(0, $basePrice - $discountAmount + $taxAmount);
-
         $packageType = $package->package_for ?? 'employer';
         if ($payable instanceof Company) {
             $packageType = 'employer';
-        } elseif ($payable instanceof User) {
+        } elseif ($payable instanceof User && $packageType !== 'business') {
             $packageType = 'job_seeker';
         }
+
+        // Student & Job Seeker memberships are 100% free forever
+        $basePrice = ($packageType === 'job_seeker') ? 0.00 : floatval($package->package_price);
+        $discountAmount = 0.00;
+        $taxAmount = 0.00; // Tax/GST can be configured modularly
+        $totalAmount = max(0, $basePrice - $discountAmount + $taxAmount);
 
         $currency = 'INR';
         $siteSetting = \App\SiteSetting::first();
@@ -105,6 +108,7 @@ class PaymentService
                 'amount'         => 0.00,
                 'currency'       => $currency,
             ], 'free_order');
+            $order->refresh();
 
             return [
                 'success' => true,
@@ -293,10 +297,18 @@ class PaymentService
                 $this->addCompanyPackage($payable, $package);
             }
         } elseif ($payable instanceof User) {
-            if ($payable->package_end_date && $payable->package_end_date->gt(Carbon::now())) {
-                $this->updateUserPackage($payable, $package);
+            if ($order->package_type === 'business') {
+                if ($payable->business_package_end_date && Carbon::parse($payable->business_package_end_date)->gt(Carbon::now())) {
+                    $this->updateBusinessPackage($payable, $package);
+                } else {
+                    $this->addBusinessPackage($payable, $package);
+                }
             } else {
-                $this->addUserPackage($payable, $package);
+                if ($payable->package_end_date && Carbon::parse($payable->package_end_date)->gt(Carbon::now())) {
+                    $this->updateJobSeekerPackage($payable, $package);
+                } else {
+                    $this->addJobSeekerPackage($payable, $package);
+                }
             }
         }
     }
