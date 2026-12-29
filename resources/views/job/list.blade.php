@@ -1250,7 +1250,7 @@ if (!empty(Request::get('search'))) {
                                             @if(!$job->hide_salary && ($job->salary_from > 0 || $job->salary_to > 0))
                                                 ₹{{ number_format($job->salary_from) }} - ₹{{ number_format($job->salary_to) }}
                                             @else
-                                                ₹25,000 - ₹50,000 / month
+                                                {{ __('Salary Not Disclosed') }}
                                             @endif
                                         </span>
                                     </div>
@@ -1276,14 +1276,11 @@ if (!empty(Request::get('search'))) {
                                         <span class="apna-pill-tag">
                                             <i class="fa fa-clock-o"></i> {{ $job->getJobType('job_type') ?: 'Full Time' }}
                                         </span>
+                                        @if($job->getJobExperience('job_experience'))
                                         <span class="apna-pill-tag">
-                                            <i class="fa fa-briefcase"></i> 
-                                            @if($job->getJobExperience('job_experience'))
-                                                {{ $job->getJobExperience('job_experience') }}
-                                            @else
-                                                Min. 1 year
-                                            @endif
+                                            <i class="fa fa-briefcase"></i> {{ $job->getJobExperience('job_experience') }}
                                         </span>
+                                        @endif
                                         @if($job->getJobShift('job_shift'))
                                         <span class="apna-pill-tag">
                                             <i class="fa fa-sun-o"></i> {{ $job->getJobShift('job_shift') }}

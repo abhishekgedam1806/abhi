@@ -51,6 +51,7 @@ $company = $job->getCompany();
                                 </h1>
                             </div>
 
+                            @if($company)
                             <div style="font-size: 15px; font-weight: 700; color: #2563EB; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
                                 <a href="{{route('company.detail', $company->slug)}}" style="color: #2563EB; text-decoration: none;">
                                     {{ $company->name }}
@@ -59,6 +60,7 @@ $company = $job->getCompany();
                                     &#10003;
                                 </span>
                             </div>
+                            @endif
 
                             <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; color: #64748B; flex-wrap: wrap;">
                                 @php $jobCityName = $job->getCity('city'); @endphp
@@ -75,27 +77,20 @@ $company = $job->getCompany();
                     <!-- Salary Highlight Banner -->
                     <div style="background: #F0FDF4; border: 1px solid #DCFCE7; border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 10px;">
                         <div>
+                            @php
+                                $salaryVisible = !(bool)$job->hide_salary && ($job->salary_from > 0 || $job->salary_to > 0);
+                            @endphp
                             <span style="font-size: 11px; font-weight: 700; color: #15803D; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">
-                                {{__('Offered Salary')}} ({{ $job->getSalaryPeriod('salary_period') ?: __('Monthly') }})
+                                {{__('Offered Salary')}}@if($salaryVisible) ({{ $job->getSalaryPeriod('salary_period') ?: __('Monthly') }})@endif
                             </span>
-                            @if(!Auth::user() && !Auth::guard('company')->user())
-                                <a href="{{route('login')}}" style="font-size: 14px; font-weight: 700; color: #2563EB; text-decoration: none;">
-                                    <i class="fa fa-lock"></i> {{__('Login to View Salary')}}
-                                </a>
+                            @if($salaryVisible)
+                                <span style="font-size: 18px; font-weight: 900; color: #047857;">
+                                    {{ $job->salary_from ? number_format($job->salary_from).' '.$job->salary_currency : '' }}
+                                    {{ ($job->salary_from > 0 && $job->salary_to > 0) ? ' – ' : '' }}
+                                    {{ $job->salary_to ? number_format($job->salary_to).' '.$job->salary_currency : '' }}
+                                </span>
                             @else
-                                @if(!(bool)$job->hide_salary)
-                                    @if($job->salary_from > 0 || $job->salary_to > 0)
-                                        <span style="font-size: 18px; font-weight: 900; color: #047857;">
-                                            {{ $job->salary_from ? number_format($job->salary_from).' '.$job->salary_currency : '' }}
-                                            {{ ($job->salary_from > 0 && $job->salary_to > 0) ? ' – ' : '' }}
-                                            {{ $job->salary_to ? number_format($job->salary_to).' '.$job->salary_currency : '' }}
-                                        </span>
-                                    @else
-                                        <span style="font-size: 14px; font-weight: 700; color: #475569;">{{__('Salary Negotiable')}}</span>
-                                    @endif
-                                @else
-                                    <span style="font-size: 14px; font-weight: 700; color: #475569;">{{__('Salary Negotiable')}}</span>
-                                @endif
+                                <span style="font-size: 14px; font-weight: 700; color: #475569;">{{__('Salary Not Disclosed')}}</span>
                             @endif
                         </div>
 

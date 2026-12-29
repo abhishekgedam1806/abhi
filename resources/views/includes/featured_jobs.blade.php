@@ -270,7 +270,7 @@
                                     </a>
                                 @endif
 
-                                @if(!empty($featuredJob->salary_from) || !empty($featuredJob->salary_to))
+                                @if(!(bool)$featuredJob->hide_salary && (!empty($featuredJob->salary_from) || !empty($featuredJob->salary_to)))
                                     <span class="fj-pill fj-pill-sal">
                                         <i class="fa fa-money"></i> 
                                         @if(!empty($featuredJob->salary_currency)){{ $featuredJob->salary_currency }}@endif

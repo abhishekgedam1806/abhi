@@ -371,6 +371,7 @@ class JobController extends Controller
         // Phase 1 SEO: Build job detail SEO via SeoHelper
         $detailCompany = $job->getCompany();
         $detailCity    = $job->is_freelance ? '' : ($job->getCity('city') ?: (optional($job->city)->city ?? ''));
+        $isExpired     = ($job->isJobExpired() || !(bool) $job->is_active);
         $seo = \App\Helpers\SeoHelper::jobDetail(
             $job->title,
             optional($detailCompany)->name ?? '',
@@ -379,7 +380,7 @@ class JobController extends Controller
             '',
             '',
             '',
-            false,
+            $isExpired,
             ltrim($request->path(), '/')
         );
 

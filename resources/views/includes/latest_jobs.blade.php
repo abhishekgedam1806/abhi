@@ -265,7 +265,7 @@
                                     </a>
                                 @endif
 
-                                @if(!empty($latestJob->salary_from) || !empty($latestJob->salary_to))
+                                @if(!(bool)$latestJob->hide_salary && (!empty($latestJob->salary_from) || !empty($latestJob->salary_to)))
                                     <span class="lj-pill lj-pill-sal">
                                         <i class="fa fa-money"></i> 
                                         @if(!empty($latestJob->salary_currency)){{ $latestJob->salary_currency }}@endif
