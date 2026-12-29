@@ -140,7 +140,7 @@ class AIJobPipelineController extends Controller
         $cities = array_filter(array_map('trim', explode(',', $request->input('cities', ''))));
         $days = $request->has('days') ? (int)$request->input('days') : null;
         $limit = $request->has('limit') ? (int)$request->input('limit') : null;
-        $autoPublish = $request->has('auto_publish') ? (bool)$request->input('auto_publish') : null;
+        $autoPublish = $request->has('auto_publish') ? $request->boolean('auto_publish') : null;
 
         $fetcher = app(AdzunaJobFetcher::class);
         $result = $fetcher->fetchAndIngest($cities, $days, $limit, $autoPublish);
@@ -151,8 +151,7 @@ class AIJobPipelineController extends Controller
             flash($result['message'])->error();
         }
 
-        $settings  = AIPipelineSetting::getSettings();
-        $targetTab = (!empty($result['published']) && $result['published'] > 0) ? 'published' : ($settings->auto_publish ? 'published' : 'raw');
+        $targetTab = (!empty($result['published']) && $result['published'] > 0) ? 'published' : 'raw';
         return redirect()->route('admin.ai.pipeline', ['tab' => $targetTab]);
     }
 
@@ -272,17 +271,10 @@ class AIJobPipelineController extends Controller
             ]);
             $rawJob->status = 'pending';
             $rawJob->save();
-
-            // Auto-publish to live portal so it instantly appears in /list-jobs and live site
-            try {
-                $this->publisher->publish($rawJob);
-            } catch (\Exception $e) {
-                // If publish throws, it stays in raw_jobs queue
-            }
             $added++;
         }
 
-        $msg = "{$added} job(s) added to Raw Ingestion Queue.";
+        $msg = "{$added} job(s) added to Raw Ingestion Queue for review (manual approval required).";
         if ($duplicates > 0) {
             $msg .= " {$duplicates} duplicate(s) already existed — skipped.";
         }
@@ -331,14 +323,7 @@ class AIJobPipelineController extends Controller
         $rawJob->status = 'pending';
         $rawJob->save();
 
-        // Auto-publish to live portal so it instantly appears in /list-jobs and live site
-        try {
-            $this->publisher->publish($rawJob);
-        } catch (\Exception $e) {
-            // Keep pending if error
-        }
-
-        flash('Job "' . $rawJob->raw_title . '" added and published to the live portal! Content Hash: ' . substr($contentHash, 0, 12) . '...')->success();
+        flash('Job "' . $rawJob->raw_title . '" added to the Raw Ingestion Queue for review. Content Hash: ' . substr($contentHash, 0, 12) . '...')->success();
         return redirect()->route('admin.ai.pipeline', ['tab' => 'raw']);
     }
 
@@ -661,12 +646,6 @@ class AIJobPipelineController extends Controller
                 $raw->raw_description = $sample['description'];
                 $raw->status = 'pending';
                 $raw->save();
-
-                // Auto-publish to live portal
-                try {
-                    $this->publisher->publish($raw);
-                } catch (\Exception $e) {
-                }
                 $added++;
             }
         }

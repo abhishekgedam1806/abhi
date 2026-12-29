@@ -44,19 +44,6 @@ class JobController extends Controller
 
     public function fetchJobsData(Request $request)
     {
-        // Auto-sync any unlinked raw jobs so all AI jobs from pipeline appear in list-jobs
-        $pendingRawJobs = \App\RawJob::whereNull('job_id')->limit(30)->get();
-        if ($pendingRawJobs->isNotEmpty()) {
-            $publisher = app(\App\Services\AI\JobPublisher::class);
-            foreach ($pendingRawJobs as $rawJob) {
-                try {
-                    $publisher->publish($rawJob);
-                } catch (\Exception $e) {
-                    // Skip if invalid
-                }
-            }
-        }
-
         $jobs = Job::leftJoin('raw_jobs', 'raw_jobs.job_id', '=', 'jobs.id')
                     ->leftJoin('companies', 'companies.id', '=', 'jobs.company_id')
                     ->select([

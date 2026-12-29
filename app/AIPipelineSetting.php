@@ -35,7 +35,7 @@ class AIPipelineSetting extends Model
         if (!$settings) {
             $settings = self::create([
                 'daily_fetch_limit' => 5,
-                'auto_publish' => 1,
+                'auto_publish' => 0,
                 'auto_enrich' => 1,
                 'min_quality_score' => 70,
                 'target_cities' => 'Nagpur, Mumbai, Pune, Delhi, Bangalore',

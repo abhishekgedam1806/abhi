@@ -12,6 +12,7 @@ use App\JobSkillManager;
 use App\Country;
 use App\City;
 use App\JobType;
+use App\JobExperience;
 use App\CareerLevel;
 use Exception;
 use Illuminate\Support\Str;
@@ -186,7 +187,7 @@ class JobPublisher
         $job->gender_id = 3; // No preference
         $job->expiry_date = Carbon::now()->addDays(30);
         $job->degree_level_id = 1;
-        $job->job_experience_id = 1;
+        $job->job_experience_id = $this->resolveJobExperienceId($aiData, $rawJob);
         $job->is_active = 1;
         $job->is_featured = 0;
         $job->slug = $slug;
@@ -229,5 +230,198 @@ class JobPublisher
         }
 
         return $job;
+    }
+
+    /**
+     * Resolve job_experience_id dynamically from AI experience_level or raw job text.
+     *
+     * @param JobAIData|null $aiData
+     * @param RawJob $rawJob
+     * @return int
+     */
+    protected function resolveJobExperienceId($aiData, RawJob $rawJob): int
+    {
+        $options = JobExperience::where('lang', 'en')
+            ->where('is_active', 1)
+            ->get(['job_experience_id', 'job_experience', 'is_default']);
+
+        if ($options->isEmpty()) {
+            $options = JobExperience::where('is_active', 1)
+                ->get(['job_experience_id', 'job_experience', 'is_default']);
+        }
+        if ($options->isEmpty()) {
+            $options = JobExperience::get(['job_experience_id', 'job_experience', 'is_default']);
+        }
+        if ($options->isEmpty()) {
+            return 1;
+        }
+
+        $parsedTarget = null;
+        if ($aiData && !empty($aiData->experience_level)) {
+            $level = trim((string) $aiData->experience_level);
+            if (!preg_match('/^(?:not\s*specified|n\/a|na|unknown|none|-+)$/i', $level)) {
+                $parsedTarget = $this->extractExperienceSpec($level, false);
+            }
+        }
+
+        if ($parsedTarget === null) {
+            $text = trim(($rawJob->raw_title ?? '') . "\n" . strip_tags((string) ($rawJob->raw_description ?? '')));
+            if ($text !== '') {
+                $parsedTarget = $this->extractExperienceSpec($text, true);
+            }
+        }
+
+        if ($parsedTarget === null) {
+            $defaultOption = $options->firstWhere('is_default', 1) ?: $options->first();
+            return (int) ($defaultOption->job_experience_id ?: $defaultOption->id ?: 1);
+        }
+
+        $bestId = null;
+        $bestScore = null;
+
+        foreach ($options as $option) {
+            $range = $this->parseExperienceOptionRange((string) $option->job_experience);
+            if ($range === null) {
+                continue;
+            }
+
+            $score = $this->scoreExperienceOptionMatch($parsedTarget, $range);
+            if ($bestScore === null || $score < $bestScore) {
+                $bestScore = $score;
+                $bestId = (int) ($option->job_experience_id ?: $option->id);
+            }
+        }
+
+        if ($bestId !== null && $bestId > 0) {
+            return $bestId;
+        }
+
+        $defaultOption = $options->firstWhere('is_default', 1) ?: $options->first();
+        return (int) ($defaultOption->job_experience_id ?: $defaultOption->id ?: 1);
+    }
+
+    /**
+     * Extract target minimum/maximum experience years or fresher flag from text.
+     *
+     * @param string $text
+     * @param bool $requireUnit
+     * @return array|null
+     */
+    protected function extractExperienceSpec(string $text, bool $requireUnit): ?array
+    {
+        $patterns = [
+            // Explicit experience label before number, e.g. "Experience: 3+ years" or "Min 2-4 yrs"
+            '/(?:experience(?:\s+(?:required|needed|of|level))?|min(?:imum)?(?:\s+of)?|at\s+least)\s*[:\-]?\s*(\d{1,2})(?:\s*(?:-|to|–|—)\s*(\d{1,2}))?\s*(\+)?\s*(?:years?|yrs?)/i',
+            // Number + years followed closely by experience keyword, e.g. "3+ years of Laravel experience"
+            '/\b(\d{1,2})(?:\s*(?:-|to|–|—)\s*(\d{1,2}))?\s*(\+)?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:[\w,\-\/&]+\s+){0,4}(?:exp(?:erience)?|background)/i',
+            // General year count excluding age/tenure/warranty phrases
+            '/\b(\d{1,2})(?:\s*(?:-|to|–|—)\s*(\d{1,2}))?\s*(\+)?\s*(?:years?|yrs?)(?!\s*(?:old|ago|in\s+business|of\s+age|warranty|bond))\b/i',
+        ];
+
+        if (!$requireUnit) {
+            // Concise AI label such as "3+", "2-4", "1-2"
+            $patterns[] = '/\b(\d{1,2})(?:\s*(?:-|to|–|—)\s*(\d{1,2}))?\s*(\+)?\b/';
+        }
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $text, $m)) {
+                $min = (float) $m[1];
+                $hasRangeMax = isset($m[2]) && $m[2] !== '';
+                $max = $hasRangeMax ? (float) $m[2] : null;
+                $hasPlus = (isset($m[3]) && $m[3] === '+') || strpos($m[0], '+') !== false;
+
+                if ($min <= 25 && ($max === null || ($max >= $min && $max <= 30))) {
+                    return [
+                        'min' => $min,
+                        'max' => $max,
+                        'is_fresher' => ($min == 0.0 && ($max === null || $max <= 1.0)),
+                        'has_plus' => $hasPlus,
+                    ];
+                }
+            }
+        }
+
+        if (preg_match('/\b(?:fresher|freshers|fresh\s+graduate|entry[\s\-]*level|intern(?:ship)?|trainee|no\s+experience|less\s+than\s+1\s*(?:year|yr))\b/i', $text)) {
+            return [
+                'min' => 0.0,
+                'max' => null,
+                'is_fresher' => true,
+                'has_plus' => false,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * Parse a JobExperience option label into numeric bounds [min, max, hasPlus].
+     *
+     * @param string $label
+     * @return array|null
+     */
+    protected function parseExperienceOptionRange(string $label): ?array
+    {
+        $normalized = strtolower(trim($label));
+        if ($normalized === '') {
+            return null;
+        }
+
+        if (preg_match('/(?:^|\b)(?:fresh|fresher|no\s+experience)(?:\b|$)/i', $normalized)) {
+            return ['min' => 0.0, 'max' => 0.0, 'has_plus' => false];
+        }
+
+        if (preg_match('/(?:less\s*than|<\s*|under\s*)1/i', $normalized)) {
+            return ['min' => 0.0, 'max' => 0.9, 'has_plus' => false];
+        }
+
+        if (preg_match('/(\d{1,2})\s*(?:-|to|–|—)\s*(\d{1,2})/', $normalized, $m)) {
+            return ['min' => (float) $m[1], 'max' => (float) $m[2], 'has_plus' => false];
+        }
+
+        if (preg_match('/(?:more\s*than|above|over|>)\s*(\d{1,2})|(\d{1,2})\s*\+/', $normalized, $m)) {
+            $num = (float) (!empty($m[1]) ? $m[1] : $m[2]);
+            return ['min' => $num, 'max' => 99.0, 'has_plus' => true];
+        }
+
+        if (preg_match('/(\d{1,2})/', $normalized, $m)) {
+            $num = (float) $m[1];
+            return ['min' => $num, 'max' => $num, 'has_plus' => false];
+        }
+
+        return null;
+    }
+
+    /**
+     * Compute a lower-is-better distance score between extracted experience and DB option bounds.
+     *
+     * @param array $target
+     * @param array $range
+     * @return float
+     */
+    protected function scoreExperienceOptionMatch(array $target, array $range): float
+    {
+        $targetVal = $target['max'] !== null && empty($target['has_plus'])
+            ? ($target['min'] + $target['max']) / 2.0
+            : $target['min'];
+
+        $span = $range['max'] - $range['min'];
+
+        // Exact lower-bound match when "+ years" is stated (e.g., "3+ years" -> "3 Years" or "3-5 Years")
+        if (!empty($target['has_plus']) && $range['min'] == $target['min']) {
+            return 0.01 * $span;
+        }
+
+        // Target falls inside option bounds
+        if ($targetVal >= $range['min'] && $targetVal <= $range['max']) {
+            return 0.1 + (0.01 * $span) + (0.001 * abs($range['min'] - $target['min']));
+        }
+
+        // Target is outside option bounds: measure distance, mildly penalizing under-stating minimums
+        $dist = ($targetVal < $range['min'])
+            ? ($range['min'] - $targetVal)
+            : ($targetVal - $range['max']);
+        $understatementPenalty = ($range['max'] < $target['min']) ? 0.25 : 0.0;
+
+        return 1.0 + $dist + $understatementPenalty + (0.001 * $span);
     }
 }

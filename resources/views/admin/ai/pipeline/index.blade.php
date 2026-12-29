@@ -576,7 +576,7 @@
                             </span>
                         </div>
                         <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748B;">
-                            Fetch fresh Indian vacancies via Adzuna API, enrich with Gemini Flash-Lite, and auto-publish to live portal.
+                            Fetch fresh Indian vacancies via Adzuna API, enrich with Gemini Flash-Lite, and hold in queue or optionally publish live.
                         </p>
                     </div>
                 </div>
@@ -1196,7 +1196,7 @@
                 @csrf
                 <div class="modal-body" style="padding: 24px;">
                     <p style="font-size: 13px; color: #475569; margin-bottom: 18px;">
-                        Fetches <strong>real, fresh job postings</strong> (created in the last 5–7 days) directly from Adzuna's India search API, computes SHA-256 fingerprint hashes, enriches them with Gemini AI, and auto-publishes to your live Job Portal.
+                        Fetches <strong>real, fresh job postings</strong> (created in the last 5–7 days) directly from Adzuna's India search API, computes SHA-256 fingerprint hashes, enriches them with Gemini AI, and holds them in queue for review or optional publishing.
                     </p>
 
                     <div class="row">
@@ -1226,6 +1226,7 @@
                     </div>
 
                     <div class="form-group" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+                        <input type="hidden" name="auto_publish" value="0">
                         <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
                             <input type="checkbox" name="auto_publish" value="1" {{ $pipelineSettings->auto_publish ? 'checked' : '' }} style="width: 16px; height: 16px; margin: 0;">
                             <span style="font-size: 13px; font-weight: 700; color: #0F172A;">
