@@ -135,7 +135,9 @@ class AIJobImportController extends Controller
             if (!$company) {
                 $company = new Company();
                 $company->name = $companyName;
-                $company->email = $request->input('contact_email') && filter_var($request->input('contact_email'), FILTER_VALIDATE_EMAIL) ? $request->input('contact_email') : 'contact@' . Str::slug($companyName, '') . '.com';
+                $company->email = $request->input('contact_email') && filter_var($request->input('contact_email'), FILTER_VALIDATE_EMAIL)
+                    ? $request->input('contact_email')
+                    : \App\Services\AI\CompanySanitizerService::placeholderEmailForCompany($companyName);
                 $company->password = bcrypt(Str::random(16));
                 $company->is_active = 1;
                 $company->slug = Str::slug($companyName, '-') . '-' . Str::random(5);

@@ -321,12 +321,15 @@
                         </div>
                     @endif
 
-                    @if(!empty($company->website))
+                    @if(!empty($company->website) && !\App\Services\AI\CompanySanitizerService::isLikelyFakeWebsite($company))
+                        @php
+                            $compUrl = preg_match('~^https?://~i', $company->website) ? $company->website : 'https://' . $company->website;
+                        @endphp
                         <div class="company-stat-row">
                             <span style="color: #64748B; font-weight: 600;">{{__('Website')}}</span>
                             <span>
-                                <a href="{{ $company->website }}" target="_blank" style="color: #2563EB; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-                                    {{ parse_url($company->website, PHP_URL_HOST) ?: 'Visit Site' }} <i class="fa fa-external-link" style="font-size: 11px;"></i>
+                                <a href="{{ $compUrl }}" target="_blank" rel="noopener noreferrer" style="color: #2563EB; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                                    {{ parse_url($compUrl, PHP_URL_HOST) ?: 'Visit Site' }} <i class="fa fa-external-link" style="font-size: 11px;"></i>
                                 </a>
                             </span>
                         </div>

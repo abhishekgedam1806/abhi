@@ -338,6 +338,16 @@ class CompanyController extends Controller
         return response()->json(['status' => 'error', 'message' => 'No items selected']);
     }
 
+    public function cleanupGuessedCompanies(\App\Services\AI\CompanySanitizerService $sanitizer)
+    {
+        try {
+            $stats = $sanitizer->cleanupGuessedCompanies();
+            return response()->json(array_merge(['status' => 'ok'], $stats));
+        } catch (\Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
+    }
+
     public function makeActiveCompany(Request $request)
     {
         $id = $request->input('id');

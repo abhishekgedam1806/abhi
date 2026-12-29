@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Job;
+use App\Services\AI\CompanySanitizerService;
 use Carbon\Carbon;
 
 class JobPostingSchemaService
@@ -61,7 +62,9 @@ class JobPostingSchemaService
             'name' => $companyName,
         ];
 
-        $companyWebsite = $this->normalizeExternalEmployerUrl($company->website ?? '');
+        $companyWebsite = (!CompanySanitizerService::isLikelyFakeWebsite($company))
+            ? $this->normalizeExternalEmployerUrl($company->website ?? '')
+            : '';
         if ($companyWebsite !== '') {
             $hiringOrg['sameAs'] = $companyWebsite;
         }

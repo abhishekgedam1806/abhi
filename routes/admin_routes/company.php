@@ -8,6 +8,7 @@ Route::get('edit-company/{id}', array_merge(['uses' => 'Admin\CompanyController@
 Route::put('update-company/{id}', array_merge(['uses' => 'Admin\CompanyController@updateCompany'], $all_users))->name('update.company');
 Route::delete('delete-company', array_merge(['uses' => 'Admin\CompanyController@deleteCompany'], $all_users))->name('delete.company');
 Route::post('bulk-delete-companies', array_merge(['uses' => 'Admin\CompanyController@bulkDeleteCompanies'], $all_users))->name('bulk.delete.companies');
+Route::post('cleanup-guessed-companies', array_merge(['uses' => 'Admin\CompanyController@cleanupGuessedCompanies'], $all_users))->name('cleanup.guessed.companies');
 Route::get('fetch-companies', array_merge(['uses' => 'Admin\CompanyController@fetchCompaniesData'], $all_users))->name('fetch.data.companies');
 Route::put('make-active-company', array_merge(['uses' => 'Admin\CompanyController@makeActiveCompany'], $all_users))->name('make.active.company');
 Route::put('make-not-active-company', array_merge(['uses' => 'Admin\CompanyController@makeNotActiveCompany'], $all_users))->name('make.not.active.company');

@@ -44,6 +44,7 @@
                     <div class="portlet-title">
                         <div class="caption"> <i class="icon-settings font-dark"></i> <span class="caption-subject font-dark sbold uppercase">Companies</span> </div>
                         <div class="actions">
+                            <button type="button" id="btnCleanupGuessed" class="btn btn-xs btn-warning" style="font-weight:600;margin-right:8px;border-radius:4px;padding:4px 10px;"><i class="fa fa-eraser"></i> Clean Guessed Websites</button>
                             <button type="button" id="btnBulkDelete" class="btn btn-xs btn-danger" style="display:none;font-weight:600;margin-right:8px;border-radius:4px;padding:4px 10px;"><i class="glyphicon glyphicon-trash"></i> Delete Selected (<span id="selectedCount">0</span>)</button>
                             <a href="{{ route('create.company') }}" class="btn btn-xs btn-success"><i class="glyphicon glyphicon-plus"></i> Add New Company</a>
                         </div>
@@ -202,6 +203,27 @@
         $('#is_featured').on('change', function (e) {
             oTable.draw();
             e.preventDefault();
+        });
+        $('#btnCleanupGuessed').on('click', function () {
+            if (!confirm('Clear auto-guessed www.<company>.com websites, guessed contact emails, and unverified badges on AI-imported stub companies?')) {
+                return;
+            }
+            var $btn = $(this);
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Cleaning...');
+            $.post("{{ route('cleanup.guessed.companies') }}", { _token: "{{ csrf_token() }}" })
+                .done(function (res) {
+                    $btn.prop('disabled', false).html('<i class="fa fa-eraser"></i> Clean Guessed Websites');
+                    if (res.status === 'ok') {
+                        alert('Cleaned ' + res.websites_cleared + ' guessed website(s), sanitized ' + res.emails_sanitized + ' email(s), reset ' + res.unverified_reset + ' verified badge(s).');
+                        oTable.draw(false);
+                    } else {
+                        alert('Cleanup failed: ' + (res.message || 'Unknown error'));
+                    }
+                })
+                .fail(function () {
+                    $btn.prop('disabled', false).html('<i class="fa fa-eraser"></i> Clean Guessed Websites');
+                    alert('Failed to clean guessed company websites.');
+                });
         });
     });
     function deleteCompany(id) {
